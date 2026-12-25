@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Boomegranate
 {
     /// <summary>
-    /// The explosion: a flash, a shock wave, a ball of fire that turns to smoke, the broken skin and a shower of seeds.
+    /// The explosion: a flash, a shock wave, a ball of fire that turns to red mist, the broken skin and a shower of seeds.
     /// Every piece follows a fixed path, so the whole blast is one function of time.
     /// </summary>
     public sealed class Blast
@@ -61,8 +61,8 @@ namespace Boomegranate
             core = stage.Add(Models.Ball, null, 0);
             ring = stage.Add(Models.Ring, null, 0);
             ring.T.localRotation = Quaternion.Euler(any(-32, 32), any(-32, 32), 0);
-            glow = stage.AddSpot(Color.white, true);
-            flash = stage.AddSpot(Color.white, true);
+            glow = stage.AddSpot(Color.white);
+            flash = stage.AddSpot(Color.white);
             At(0);
         }
 
@@ -85,10 +85,10 @@ namespace Boomegranate
             ring.T.localPosition = at;
             // The ring gets thinner as it grows, because only its radius keeps its size.
             ring.T.localScale = new Vector3(1, 1, 1 - Mathf.Clamp01(r) * .7f) * (radius * (1 + 5.5f * Out(r)));
-            ring.Tint(Color.Lerp(new Color(1, .96f, .78f), Ui.Yellow, r), 1);
+            ring.Tint(Color.Lerp(new Color(1, .96f, .78f), Ui.Yellow, r), .7f);
 
-            Shine(flash, time / .22f, 26, 1.0f, new Color(1, .95f, .80f));
-            Shine(glow, time / .75f, 11, .9f, new Color(1, .55f, .16f));
+            Shine(flash, time / .20f, 30, 1, new Color(1, .96f, .84f));
+            Shine(glow, time / .60f, 10, .5f, new Color(1, .55f, .16f));
             stage.Light(at, radius * 5, new Color(1, .62f, .25f) * (2.2f * Mathf.Clamp01(1 - time / .7f)));
         }
 
@@ -99,7 +99,7 @@ namespace Boomegranate
             p.Solid.T.localRotation = Quaternion.AngleAxis(p.Spin * time, p.Axis) * p.Turn;
         }
 
-        /// <summary>White hot, then yellow, orange, red and dark smoke. Each cloud swells fast and shrinks away.</summary>
+        /// <summary>White hot, then yellow, orange, red and a dark red mist. Each cloud swells fast and shrinks away.</summary>
         void Burn(Piece p, float age)
         {
             float life = age / .95f;
@@ -108,16 +108,16 @@ namespace Boomegranate
             float swell = life < .22f ? Out(life / .22f) : 1 - Mathf.Pow((life - .22f) / .78f, 1.8f);
             p.Solid.Place(at + p.Speed * Out(age / .7f) + new Vector3(0, radius * .9f * life * life, 0), p.Size * swell);
             p.Solid.T.localRotation = Quaternion.AngleAxis(p.Spin * age * 3, p.Axis);
-            Color a = new Color(1, .96f, .72f), b = new Color(1, .70f, .20f), c = new Color(.93f, .30f, .13f), d = new Color(.36f, .13f, .20f);
+            Color a = new Color(1, .96f, .72f), b = new Color(1, .70f, .20f), c = new Color(.93f, .30f, .13f), d = new Color(.55f, .10f, .20f);
             var color = life < .16f ? Color.Lerp(a, b, life / .16f) : life < .38f ? Color.Lerp(b, c, (life - .16f) / .22f) : Color.Lerp(c, d, (life - .38f) / .34f);
-            p.Solid.Tint(color, Mathf.Clamp01(1 - life / .42f));
+            p.Solid.Tint(color, Mathf.Max(.30f, 1 - life / .42f));
         }
 
         void Shine(Solid s, float k, float size, float strength, Color color)
         {
             s.Visible = k < 1;
             s.Place(at + new Vector3(0, 0, -radius * 2.2f), radius * size);
-            s.Tint(Ui.Fade(color, strength * Mathf.Clamp01(1 - k) * Mathf.Clamp01(1 - k)), 1);
+            s.Tint(Ui.Fade(color, strength * Mathf.Clamp01(1 - k)));
         }
     }
 }

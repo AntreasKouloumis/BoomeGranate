@@ -19,7 +19,7 @@ namespace Boomegranate
         public Bomb(Stage3D stage, Vector3 at, float radius, bool shade = true)
         {
             this.stage = stage;
-            if (shade) shadow = stage.AddSpot(Ui.Fade(Ui.Ink, .55f), false);
+            if (shade) shadow = stage.AddSpot(Ui.Fade(Ui.Ink, .55f));
             body = stage.Group("Bomb");
             stage.Add(Models.Pomegranate, body, .55f);
             Move(at, radius);
@@ -44,10 +44,10 @@ namespace Boomegranate
 
         public void Light()
         {
-            glow = stage.AddSpot(hot, true);
+            glow = stage.AddSpot(hot);
             spark = stage.Add(Models.Spark);
             bits = new Solid[Bits];
-            for (int i = 0; i < Bits; i++) bits[i] = stage.Add(Models.Ball);
+            for (int i = 0; i < Bits; i++) bits[i] = stage.Add(Models.Bead);
         }
 
         /// <summary>Kick is 1 at a tick and falls to 0. Half seconds alternate between a tick and a tock, and the fruit rocks with them.</summary>
@@ -61,9 +61,9 @@ namespace Boomegranate
             spark.Place(tip, radius * .27f * flicker);
             spark.T.localRotation = Quaternion.Euler(time * 290, time * 410, time * 170);
             spark.Tint(Color.white, 1);
-            glow.Place(tip + new Vector3(0, 0, -radius * .3f), radius * (1.7f + .5f * flicker));
-            glow.Tint(Ui.Fade(hot, .55f * flicker), 1);
-            stage.Light(tip, radius * 1.5f, hot * (1.1f * flicker));
+            glow.Place(tip + new Vector3(0, 0, radius * .3f), radius * (1.6f + .5f * flicker));
+            glow.Tint(Ui.Fade(hot, .6f * flicker));
+            stage.Light(tip, radius * 1.4f, hot * (.85f * flicker));
 
             for (int i = 0; i < Bits; i++)
             {

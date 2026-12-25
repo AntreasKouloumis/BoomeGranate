@@ -105,7 +105,7 @@ namespace Boomegranate
         void BuildPile()
         {
             cards = stage.Group("Pile");
-            var shadow = stage.AddSpot(Ui.Fade(Ui.Ink, .5f), false, cards);
+            var shadow = stage.AddSpot(Ui.Fade(Ui.Ink, .5f), cards);
             shadow.T.localPosition = new Vector3(20, -45, 230);
             shadow.T.localScale = new Vector3(620, 420, 1);
             var flat = Quaternion.Euler(-90, 0, 0);
@@ -116,7 +116,7 @@ namespace Boomegranate
                 card.localRotation = seenFromAbove * Quaternion.AngleAxis(turns[i], Vector3.up) * flat;
                 card.localPosition = seenFromAbove * new Vector3(0, i * 12, 0);
             }
-            var contact = stage.AddSpot(Ui.Fade(Ui.Ink, .75f), false, cards);
+            var contact = stage.AddSpot(Ui.Fade(Ui.Ink, .75f), cards);
             contact.T.localRotation = seenFromAbove * flat;
             contact.T.localPosition = seenFromAbove * new Vector3(14, turns.Length * 12, -8);
             contact.T.localScale = new Vector3(Fruit * 2.3f, Fruit * 2.1f, 1);

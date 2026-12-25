@@ -86,6 +86,7 @@ namespace Boomegranate
             FitSafeArea();
             Unfinished = Match.Load(Settings.SavedMatch, Cards(), new System.Random(), Settings.Played);
             Show<SetupView>();
+            yield return Models.Prepare();
         }
 
         public void Show<T>() where T : View { viewType = typeof(T); Reopen(); }

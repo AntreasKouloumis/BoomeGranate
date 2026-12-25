@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,6 +21,14 @@ namespace Boomegranate
             Mesh m;
             if (made.TryGetValue(name, out m) && m) return m;
             return made[name] = make().ToMesh(name);
+        }
+
+        /// <summary>Makes one mesh per frame while the players type their names, so the explosion starts without a hitch.</summary>
+        public static IEnumerator Prepare()
+        {
+            Vector3 middle;
+            for (int i = 0; i < Shells; i++) { Shell(i, out middle); yield return null; }
+            foreach (var next in new Func<Mesh>[] { () => Seed, () => Puff, () => Ball, () => Ring, () => Spark, () => Bead, () => Die }) { next(); yield return null; }
         }
 
         // ---------- the pomegranate ----------
@@ -112,7 +121,12 @@ namespace Boomegranate
                 shape.Surface(8, 12, (u, v) => at(u, 1 - v, 1), (u, v) => SkinColor(down(u, around(u, 1 - v)), around(u, 1 - v)));
                 shape.Surface(8, 12, (u, v) => at(u, v, .84f), (u, v) => Pith);
                 shape.Surface(3, 20, (u, v) => at(1, 1 - v, 1 - .16f * u), (u, v) => Color.Lerp(Ui.Red, Pith, u * 2));
-                if (index == 0) return Crown(shape);
+                if (index == 0)
+                {
+                    Crown(shape);
+                    for (int i = 0; i < 14; i++) { shape.Offset = at(i % 2 == 0 ? .55f : .85f, i / 14f, .80f) - center; SeedOn(shape, .075f, 6, 7); }
+                    return shape;
+                }
                 shape.Surface(3, 20, (u, v) => at(0, v, 1 - .16f * u), (u, v) => Color.Lerp(Ui.Red, Pith, u * 2));
                 shape.Surface(3, 12, (u, v) => at(1 - v, 0, 1 - .16f * u), (u, v) => Color.Lerp(Ui.Red, Pith, u * 2));
                 shape.Surface(3, 12, (u, v) => at(v, 1, 1 - .16f * u), (u, v) => Color.Lerp(Ui.Red, Pith, u * 2));
@@ -140,8 +154,11 @@ namespace Boomegranate
         /// <summary>One juicy seed, about 1 from top to bottom.</summary>
         public static Mesh Seed { get { return Get("Seed", () => { var s = new Shape(); SeedOn(s, .46f, 9, 10); return s; }); } }
 
-        /// <summary>A ball with radius 1, for the fire and the smoke.</summary>
-        public static Mesh Ball { get { return Get("Ball", () => Blob(new Shape(), 14, 20, 0)); } }
+        /// <summary>A smooth ball with radius 1, for the white heart of the explosion.</summary>
+        public static Mesh Ball { get { return Get("Ball", () => Blob(new Shape(), 24, 40, 0)); } }
+
+        /// <summary>A rough little ball for the bits that fly off the spark.</summary>
+        public static Mesh Bead { get { return Get("Bead", () => Blob(new Shape(), 4, 6, 0)); } }
 
         /// <summary>A ball with bumps, so a cloud of them does not look like marbles.</summary>
         public static Mesh Puff { get { return Get("Puff", () => Blob(new Shape(), 18, 26, .07f)); } }
@@ -161,7 +178,7 @@ namespace Boomegranate
         {
             get
             {
-                return Get("Ring", () => new Shape().Surface(48, 8, (u, v) =>
+                return Get("Ring", () => new Shape().Surface(96, 8, (u, v) =>
                 {
                     float a = u * Tau, b = v * Tau, r = 1 + .045f * Mathf.Cos(b);
                     return new Vector3(r * Mathf.Cos(a), r * Mathf.Sin(a), .045f * Mathf.Sin(b));

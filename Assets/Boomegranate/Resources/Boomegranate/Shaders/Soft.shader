@@ -1,10 +1,9 @@
-// A round soft spot on a flat square: a shadow when Y of _Look is 0, a glow when it is 1.
+// A round soft spot on a flat square: a shadow in a dark colour, a glow in a bright one.
 Shader "Boomegranate/Soft"
 {
     Properties
     {
         _Tint ("Tint", Vector) = (0, 0, 0, 0.4)
-        _Look ("Y adds light", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -20,7 +19,7 @@ Shader "Boomegranate/Soft"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            float4 _Tint, _Look;
+            float4 _Tint;
 
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -41,7 +40,7 @@ Shader "Boomegranate/Soft"
                 #ifndef UNITY_COLORSPACE_GAMMA
                 c = GammaToLinearSpace(c);
                 #endif
-                return float4(c * a, a * (1 - _Look.y));
+                return float4(c * a, a);
             }
             ENDCG
         }

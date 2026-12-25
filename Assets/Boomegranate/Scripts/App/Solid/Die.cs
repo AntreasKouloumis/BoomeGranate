@@ -20,7 +20,7 @@ namespace Boomegranate
         public Die(Stage3D stage, Vector3 at, float size, Spot spot)
         {
             this.size = size;
-            shadow = stage.AddSpot(Color.black, false);
+            shadow = stage.AddSpot(Color.black);
             t = stage.Add(Models.Die, null, .22f).T;
             t.localScale = Vector3.one * size;
             to = rest * Models.Front(spot);
@@ -72,7 +72,7 @@ namespace Boomegranate
             t.localRotation = turn;
             shadow.T.localPosition = home + aside + new Vector3(size * (.10f + .30f * lift), -size * (.20f + .25f * lift), size * .9f);
             shadow.T.localScale = new Vector3(1, .86f, 1) * (size * (2.3f + .5f * lift));
-            shadow.Tint(Ui.Fade(Ui.Ink, .62f / (1 + lift)), 0);
+            shadow.Tint(Ui.Fade(Ui.Ink, .62f / (1 + lift)));
         }
     }
 }

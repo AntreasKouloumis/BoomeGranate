@@ -92,11 +92,11 @@ namespace Boomegranate
             return card.T;
         }
 
-        /// <summary>A soft round spot. With light it glows, without it the spot is a shadow.</summary>
-        public Solid AddSpot(Color color, bool light, Transform parent = null)
+        /// <summary>A soft round spot: a shadow in a dark colour, a glow in a bright one.</summary>
+        public Solid AddSpot(Color color, Transform parent = null)
         {
             var s = Make(Models.Square, parent, Paint(ref soft, "Soft"));
-            s.Tint(color, light ? 1 : 0);
+            s.Tint(color);
             return s;
         }
 
@@ -128,7 +128,10 @@ namespace Boomegranate
         public void Close()
         {
             Hide();
-            if (Root) Object.Destroy(Root.gameObject);
+            if (!Root) return;
+            // Unity reports an error when a picture is thrown away while a camera still points at it.
+            camera.targetTexture = null;
+            Object.Destroy(Root.gameObject);
         }
     }
 
