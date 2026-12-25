@@ -149,6 +149,13 @@ namespace Boomegranate
             Show<LiveView>();
         }
 
+        public void Retake()
+        {
+            Sounds.Card();
+            Match.Retake();
+            Settings.Played = Match.Played;
+        }
+
         public void GiveCard(Player holder)
         {
             Sounds.Card();

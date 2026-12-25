@@ -9,6 +9,9 @@ namespace Boomegranate
     {
         RectTransform card, pome, spark;
         GameObject front, back, pausePanel;
+        HoldButton retake;
+        float cardHeight;
+        bool turning;
 
         protected override void Build()
         {
@@ -19,14 +22,12 @@ namespace Boomegranate
             Ui.Label(strip, T(m.Spot.ToString()), 166, 12, 790, 78, 62, Ui.Ink, TextAnchor.MiddleLeft, true, true);
             Ui.Label(strip, T(m.Spot + "Hint"), 168, 88, 790, 46, 34, Ui.Ink, TextAnchor.MiddleLeft, false, true);
 
-            float pomeSize = Mathf.Clamp(H * .27f, 440, 640), cardTop = 214, cardHeight = H - cardTop - pomeSize - 210;
+            float pomeSize = Mathf.Clamp(H * .27f, 440, 640), cardTop = 214;
+            cardHeight = H - cardTop - pomeSize - 210;
             card = Ui.Box(Column, "Card", 50, cardTop, 980, cardHeight);
             back = Ui.Fill(card, "Back").gameObject;
             Ui.Paint((RectTransform)back.transform, "cardBack", Ui.White);
-            front = Ui.Fill(card, "Front").gameObject;
-            Ui.Paint((RectTransform)front.transform, "panel", Ui.Cream);
-            front.SetActive(false);
-            Rows(m.Card, m.Spot, cardHeight);
+            Letters();
 
             float py = cardTop + cardHeight + 60;
             pome = Ui.Box(Column, "Pome", 540 - pomeSize / 2, py, pomeSize, pomeSize);
@@ -35,20 +36,36 @@ namespace Boomegranate
             float ss = pomeSize * .3f;
             spark = Ui.Picture(fuse, "spark", pomeSize * .24f - ss / 2, pomeSize * .07f - ss / 2, ss, ss).rectTransform;
 
-            var hold = Ui.Box(Column, "Hold", 340, H - 116, 400, 86);
-            Ui.Paint(hold, "panel", Ui.DeepBlue, 1.6f).raycastTarget = true;
-            var bar = Ui.Box(hold, "Bar", 24, 70, 0, 8);
-            bar.pivot = new Vector2(0, .5f);
-            bar.anchoredPosition = new Vector2(24, -74);
-            Ui.Paint(bar, null, Ui.Yellow);
-            Ui.Label(hold, T("hold"), 20, 0, 360, 76, 36, Ui.White, TextAnchor.MiddleCenter, false, true);
-            var h = hold.gameObject.AddComponent<HoldButton>();
-            h.Bar = bar; h.BarWidth = 352; h.Held = Pause;
+            HoldButton.Make(Column, T("hold"), 50, H - 116, 480, 86, Pause);
+            retake = HoldButton.Make(Column, T("retake"), 550, H - 116, 480, 86, Retake);
+            if (!m.CanRetake) retake.Disable();
 
             PausePanel();
             Game.Sounds.Light();
             Game.Sounds.Card();
             Game.Sounds.StartClock();
+            StartCoroutine(Flip());
+        }
+
+        /// <summary>Writes the letters on a front side that is still turned away.</summary>
+        void Letters()
+        {
+            front = Ui.Fill(card, "Front").gameObject;
+            Ui.Paint((RectTransform)front.transform, "panel", Ui.Cream);
+            front.SetActive(false);
+            Rows(Game.Match.Card, Game.Match.Spot, cardHeight);
+        }
+
+        /// <summary>One new card per round. The fuse keeps burning.</summary>
+        void Retake()
+        {
+            if (turning || !Game.Match.CanRetake) return;
+            Game.Retake();
+            retake.Disable();
+            front.SetActive(false);
+            Destroy(front);
+            Letters();
+            back.SetActive(true);
             StartCoroutine(Flip());
         }
 
@@ -86,9 +103,11 @@ namespace Boomegranate
 
         IEnumerator Flip()
         {
+            turning = true;
             yield return Animate(.14f, t => card.localScale = new Vector3(Mathf.Max(.02f, 1 - t), 1, 1));
             back.SetActive(false); front.SetActive(true);
             yield return Animate(.2f, t => card.localScale = new Vector3(Mathf.Max(.02f, EaseOut(t)), 1, 1));
+            turning = false;
         }
 
         void Update()

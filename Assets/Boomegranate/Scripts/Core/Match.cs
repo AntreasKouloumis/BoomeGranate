@@ -39,6 +39,8 @@ namespace Boomegranate
         public Player Starter { get; private set; }
         /// <summary>The last answer can be taken back until the die is rolled.</summary>
         public bool CanUndo { get { return lastHolder != null; } }
+        /// <summary>One new card per round. A replayed round does not bring the chance back.</summary>
+        public bool CanRetake { get; private set; }
         /// <summary>Letters of the played cards, for the deck of the next game.</summary>
         public IEnumerable<string> Played { get { return deck.Played; } }
 
@@ -50,6 +52,7 @@ namespace Boomegranate
             Rounds = rounds; this.minFuse = minFuse; this.maxFuse = maxFuse; this.random = random;
             deck = new Deck(cards, random, played);
             Round = 1;
+            CanRetake = true;
         }
 
         public Spot Roll()
@@ -68,6 +71,15 @@ namespace Boomegranate
             Fuse = new Fuse(minFuse, maxFuse, random);
             Phase = Phase.Burning;
             return Card;
+        }
+
+        /// <summary>Puts the card aside and draws another one that fits the die. The fuse keeps burning.</summary>
+        public Card Retake()
+        {
+            Need(Phase.Burning);
+            if (!CanRetake) throw new InvalidOperationException("The new card of this round is already used");
+            CanRetake = false;
+            return Card = deck.Draw(Spot);
         }
 
         /// <summary>Returns true on the step that sets off the explosion.</summary>
@@ -93,6 +105,7 @@ namespace Boomegranate
             holder.Cards.Add(Card);
             Starter = holder;
             Card = null; Fuse = null;
+            CanRetake = true;
             if (Round == Rounds) Phase = Phase.Finished;
             else { Round++; Phase = Phase.Roll; }
         }
