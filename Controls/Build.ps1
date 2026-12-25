@@ -65,8 +65,13 @@ if ($phones.Count -eq 0) {
     exit 0
 }
 foreach ($phone in $phones) {
-    & $adb -s $phone install -r $apk
+    $answer = (& $adb -s $phone install -r $apk 2>&1 | Out-String).Trim()
+    Write-Host $answer
     if ($LASTEXITCODE -ne 0) {
+        if ($answer -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
+            Write-Host 'The Boomegranate on the phone was built somewhere else, so Android does not let this one replace it. Uninstall it on the phone, then run this again.' -ForegroundColor Yellow
+            exit 0
+        }
         Write-Host 'The phone refused the install. Unlock it, accept any prompt, then run this again.' -ForegroundColor Yellow
         exit 0
     }

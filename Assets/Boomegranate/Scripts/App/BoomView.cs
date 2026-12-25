@@ -7,6 +7,9 @@ namespace Boomegranate
     /// <summary>The explosion, then the question of who was holding the phone. After an undo only the question comes back.</summary>
     public sealed class BoomView : View
     {
+        /// <summary>The height of the panel with the example words.</summary>
+        const float Said = 216;
+
         protected override void Build()
         {
             var m = Game.Match;
@@ -65,7 +68,7 @@ namespace Boomegranate
             yield return new WaitForSeconds(wait);
             int count = m.Players.Count, columns = count <= 6 ? 2 : 3, rows = (count + columns - 1) / columns;
             float cell = count <= 6 ? 140 : 124, w = (980 - (columns - 1) * 18) / columns;
-            float wordTop = H - 40 - 150, top = wordTop - 40 - rows * (cell + 16);
+            float wordTop = H - 50 - Said, top = wordTop - 40 - rows * (cell + 16);
             var group = Ui.Box(Column, "Ask", 0, 0, W, H);
 
             var sheet = Ui.Panel(group, 24, top - 118, W - 48, H - top + 118 - 20, Ui.DeepBlue).transform;
@@ -76,15 +79,27 @@ namespace Boomegranate
                 Ui.Button(group, p.Name, 50 + i % columns * (w + 18), top + i / columns * (cell + 16), w, cell, Ui.Cream, Ui.Ink, 46, () => Game.GiveCard(p));
             }
 
-            // The Cypriot word that hides this card's letters, as a small extra.
-            if (Game.Settings.ShowCypriot)
-            {
-                var word = Ui.Panel(group, 50, wordTop, 980, 140, Ui.Ink, 1.2f).transform;
-                Ui.Label(word, T("inCyprus"), 34, 14, 912, 44, 30, Ui.Cream, TextAnchor.MiddleLeft, false, true);
-                Ui.Label(word, m.Card.CypriotWord + ": " + (Texts.Greek ? m.Card.MeaningGreek : m.Card.MeaningEnglish), 34, 58, 912, 66, 46, Ui.Yellow, TextAnchor.MiddleLeft, false, true);
-            }
+            Example(Ui.Panel(group, 50, wordTop, 980, Said, Ui.Ink, 1.2f).transform, m.Card, m.Spot);
             float home = group.anchoredPosition.y;
             yield return Animate(.3f, t => group.anchoredPosition = new Vector2(group.anchoredPosition.x, home - 900 * (1 - EaseOut(t))));
+        }
+
+        /// <summary>Words that would have saved the player. They have the letters where the die wanted them.</summary>
+        void Example(Transform panel, Card card, Spot spot)
+        {
+            var s = Game.Settings;
+            bool cypriot = s.ShowCypriot && Card.Obeys(card.CypriotWord, card.Cypriot, spot);
+            Ui.Label(panel, T(spot + "Said"), 34, 14, 912, 44, 32, Ui.Cream, TextAnchor.MiddleLeft, false, true);
+
+            const float Gap = 4, Space = 36;
+            var said = card.Example(spot);
+            bool both = s.ShowGreek && s.ShowEnglish;
+            int count = (s.ShowGreek ? said[0].Length : 0) + (s.ShowEnglish ? said[1].Length : 0);
+            float size = Mathf.Min(76, (912 - (both ? Space : 0) - (count - 1) * Gap) / count), x = 34, y = cypriot ? 68 : 88;
+            y += (76 - size) / 2;
+            if (s.ShowGreek) x = Ui.Tiles(panel, said[0], card.Greek, spot, x, y, size, Gap) + Space;
+            if (s.ShowEnglish) Ui.Tiles(panel, said[1], card.English, spot, x, y, size, Gap);
+            if (cypriot) Ui.Label(panel, T("inCyprus", card.CypriotWord, Texts.Greek ? card.MeaningGreek : card.MeaningEnglish), 34, 156, 912, 48, 36, Ui.Yellow, TextAnchor.MiddleLeft, false, true);
         }
     }
 }

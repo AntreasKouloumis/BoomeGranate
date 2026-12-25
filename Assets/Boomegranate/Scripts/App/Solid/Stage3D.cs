@@ -15,6 +15,8 @@ namespace Boomegranate
         static Material solid, soft, layer, cardBack;
 
         public readonly Transform Root;
+        /// <summary>Where the viewer looks from.</summary>
+        public readonly Vector3 Eye;
         readonly Camera camera;
         readonly RawImage picture;
         readonly Vector2 center;
@@ -28,7 +30,7 @@ namespace Boomegranate
             float away = height / 2 / Mathf.Tan(Angle / 2 * Mathf.Deg2Rad);
             camera = new GameObject("Camera3D", typeof(Camera)).GetComponent<Camera>();
             camera.transform.SetParent(Root, false);
-            camera.transform.localPosition = new Vector3(0, 0, -away);
+            camera.transform.localPosition = Eye = new Vector3(0, 0, -away);
             camera.fieldOfView = Angle;
             camera.nearClipPlane = away * .08f;
             camera.farClipPlane = away * 2;

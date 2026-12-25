@@ -1,24 +1,25 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Boomegranate
 {
-    /// <summary>Between rounds: the score, the die, then the pomegranate on top of the draw pile.</summary>
+    /// <summary>Between rounds: the score and the die, then what the throw means and the pomegranate on top of the draw pile.</summary>
     public sealed class TableView : View
     {
-        const float Fruit = 122;
+        const float Fruit = 122, DieSize = 275, Note = 520;
         static readonly Quaternion seenFromAbove = Quaternion.AngleAxis(-28, Vector3.right);
 
         Stage3D stage;
         Die die;
         Bomb bomb;
         Transform cards;
-        RectTransform dieTap, pileTap;
-        Text title, hint;
+        RectTransform dieTap, pileTap, paper, words;
         Button action, undo;
         GameObject question;
-        float dieY;
+        float top, noteTop;
+        Vector3 middle, slot;
         bool busy, thrown;
 
         protected override void Build()
@@ -42,19 +43,24 @@ namespace Boomegranate
             }
             y += (count + columns - 1) / columns * 96;
 
-            float bottom = H - 40 - 170;
-            dieY = y + (bottom - y - 130) / 2;
+            float bottom = H - 40 - 170, dieY = y + (bottom - y) / 2;
+            top = y;
+            noteTop = bottom - 40 - Note;
+            // The die lies between the paper of the note and its words.
+            paper = Ui.Box(Column, "Paper", 50, noteTop, 980, Note);
             stage = Stage();
+            words = Ui.Box(Column, "Words", 50, noteTop, 980, Note);
+            middle = stage.At(540, dieY);
+            slot = stage.At(50 + 190, noteTop + 180);
             // The die is already on its side when the screen is built again after a rotation or a resize.
             thrown = m.Phase == Phase.Light;
-            die = new Die(stage, stage.At(thrown ? 290 : 540, dieY), 275, thrown ? m.Spot : Spot.Anywhere);
+            die = new Die(stage, middle, DieSize);
             dieTap = Ui.Box(Column, "Die", 540 - 190, dieY - 190, 380, 380);
             Ui.Press(dieTap, Ui.Paint(dieTap, null, Ui.Clear), RollDie);
-            pileTap = Ui.Box(Column, "Pile", 540, dieY - 230, 440, 460);
+            Game.Pile = new Vector2(540, (top + noteTop) / 2 + 100);
+            pileTap = Ui.Box(Column, "Pile", 320, Game.Pile.y - 340, 440, 460);
             Ui.Press(pileTap, Ui.Paint(pileTap, null, Ui.Clear), LightFuse);
             pileTap.gameObject.SetActive(false);
-            title = Ui.Label(Column, "", 50, bottom - 170, 980, 90, 72, Ui.White, TextAnchor.MiddleCenter, true, true);
-            hint = Ui.Label(Column, "", 50, bottom - 82, 980, 56, 38, Ui.Cream, TextAnchor.MiddleCenter, false, true);
 
             action = Ui.Button(Column, T("roll"), 50, bottom, 980, 160, Ui.Yellow, Ui.Ink, 60, () => { if (Game.Match.Phase == Phase.Roll) RollDie(); else LightFuse(); }, true);
 
@@ -64,7 +70,9 @@ namespace Boomegranate
             question = ask.parent.gameObject;
             question.SetActive(false);
 
-            if (thrown) ShowSpot();
+            if (!thrown) return;
+            ShowSpot();
+            die.Lie(m.Spot, slot, DieSize);
         }
 
         void RollDie()
@@ -82,23 +90,45 @@ namespace Boomegranate
         {
             die.Throw(result, new System.Random());
             yield return Animate(1, die.Roll);
-            yield return new WaitForSeconds(.15f);
-            StartCoroutine(Animate(.35f, t => die.Move(stage.At(Mathf.Lerp(540, 290, EaseOut(t)), dieY))));
+            // Closer first, so everyone sees the thrown side. Then the die goes to its place in the note.
+            const float Near = 440;
+            yield return Animate(.3f, t => die.Lie(result, middle, Mathf.Lerp(DieSize, Near, EaseOut(t))));
+            yield return new WaitForSeconds(.5f);
             ShowSpot();
-            yield return Animate(.4f, t => Grow(Pop(t)));
+            yield return Animate(.5f, t =>
+            {
+                Grow(Pop(t));
+                paper.localScale = Vector3.one * Mathf.Max(.01f, Pop(t));
+                // The words wait until the die is out of their way.
+                words.localScale = Vector3.one * Mathf.Max(.01f, Pop(Mathf.Clamp01(t * 2 - 1)));
+                die.Lie(result, Vector3.Lerp(middle, slot, EaseOut(t)), Mathf.Lerp(Near, DieSize, EaseOut(t)));
+            });
             busy = false;
         }
 
         void ShowSpot()
         {
-            var spot = Game.Match.Spot;
-            title.text = T(spot.ToString());
-            hint.text = T(spot + "Hint");
+            WriteNote(Game.Match.Spot);
             BuildPile();
             dieTap.gameObject.SetActive(false);
             pileTap.gameObject.SetActive(true);
             action.GetComponentInChildren<Text>().text = T("light");
             action.interactable = true;
+        }
+
+        /// <summary>What the throw means: its name, the rule and an example word with the letters in red.</summary>
+        void WriteNote(Spot spot)
+        {
+            Ui.Paint(paper, "panel", Ui.DeepBlue);
+            Ui.Label(words, T(spot.ToString()), 370, 40, 570, 104, 84, Ui.Yellow, TextAnchor.MiddleLeft, true, true);
+            Ui.Label(words, T(spot + "Rule"), 372, 152, 568, 164, 42, Ui.White, TextAnchor.UpperLeft, false, true);
+            Ui.Label(words, T("example", T("exampleLetters")), 50, 332, 880, 50, 36, Ui.Cream, TextAnchor.MiddleLeft, false, true);
+            string letters = T("exampleLetters");
+            var examples = T(spot + "Words").Split(' ');
+            const float Gap = 6, Space = 40;
+            int count = examples.Sum(e => e.Length);
+            float size = Mathf.Min(92, (880 - (examples.Length - 1) * Space - (count - examples.Length) * Gap) / count), x = 50;
+            foreach (var example in examples) x = Ui.Tiles(words, example, letters, spot, x, 388 + (92 - size) / 2, size, Gap) + Space;
         }
 
         /// <summary>Five cards on the table, seen a little from above, with the pomegranate on top.</summary>
@@ -121,7 +151,6 @@ namespace Boomegranate
             contact.T.localPosition = seenFromAbove * new Vector3(14, turns.Length * 12, -8);
             contact.T.localScale = new Vector3(Fruit * 2.3f, Fruit * 2.1f, 1);
             bomb = new Bomb(stage, Vector3.zero, Fruit, false);
-            Game.Pile = new Vector2(760, dieY + 110);
             Grow(1);
         }
 

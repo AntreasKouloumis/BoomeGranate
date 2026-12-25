@@ -39,6 +39,36 @@ namespace Boomegranate
                     Assert.IsNotEmpty(text);
         }
 
+        [Test] public void ExamplesObeyTheDie()
+        {
+            foreach (var c in Cards())
+                foreach (Spot spot in Enum.GetValues(typeof(Spot)))
+                {
+                    if (!c.Fits(spot)) continue;
+                    var said = c.Example(spot);
+                    Assert.AreEqual(2, said.Length, c.Greek);
+                    Assert.IsTrue(Card.Obeys(said[0], c.Greek, spot), said[0] + " " + spot);
+                    Assert.IsTrue(Card.Obeys(said[1], c.English, spot), said[1] + " " + spot);
+                }
+        }
+
+        [Test] public void EveryCardWorksAnywhere()
+        {
+            foreach (var c in Cards())
+            {
+                Assert.IsTrue(c.Fits(Spot.Anywhere), c.Greek);
+                Assert.IsTrue(Card.Obeys(c.CypriotWord, c.Cypriot, Spot.Anywhere), c.CypriotWord);
+            }
+        }
+
+        [Test] public void AccentsDoNotCount()
+        {
+            Assert.IsTrue(Card.Obeys("παππούς", "ΟΥΣ", Spot.End));
+            Assert.IsTrue(Card.Obeys("φαΐν", "ΦΑΙ", Spot.Start));
+            Assert.IsFalse(Card.Obeys("τεράτσιν", "ΕΡΑ", Spot.End));
+            Assert.IsFalse(Card.Obeys("ΟΥΣ", "ΟΥΣ", Spot.End));
+        }
+
         [Test] public void DrawnCardAlwaysFitsAndDoesNotRepeat()
         {
             var deck = new Deck(Cards(), new Random(3));
@@ -135,11 +165,11 @@ namespace Boomegranate
 
         [Test] public void DieIsFair()
         {
+            var cards = Cards();
             var count = new int[3];
-            for (int seed = 0; seed < 6000; seed++) count[(int)new Match(new[] { "A", "B" }, 1, 1, 2, Cards0, new Random(seed)).Roll()]++;
+            for (int seed = 0; seed < 6000; seed++) count[(int)new Match(new[] { "A", "B" }, 1, 1, 2, cards, new Random(seed)).Roll()]++;
             foreach (int n in count) Assert.That(n, Is.InRange(1800, 2200));
         }
-        static readonly Card[] Cards0 = { new Card("Α", "A", "Α", "SEA", "α", "a", "α") };
 
         [Test] public void FuseStaysInRangeAndFiresOnce()
         {

@@ -96,6 +96,19 @@ namespace Boomegranate
             return t;
         }
 
+        /// <summary>A word in letter tiles. The letters of the card are red. Returns where the word ends.</summary>
+        public static float Tiles(Transform parent, string word, string letters, Spot spot, float x, float y, float size, float gap)
+        {
+            int first = spot == Spot.End ? word.Length - letters.Length : word.IndexOf(letters, StringComparison.Ordinal);
+            for (int i = 0; i < word.Length; i++, x += size + gap)
+            {
+                bool given = i >= first && i < first + letters.Length;
+                var tile = Panel(parent, x, y, size, size, given ? Red : Cream, 230 / size).transform;
+                Label(tile, word[i].ToString(), 0, 0, size, size, Mathf.RoundToInt(size * .6f), given ? White : Ink, TextAnchor.MiddleCenter, true).horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
+            return x - gap;
+        }
+
         public static Button Button(Transform parent, string words, float x, float y, float w, float h, Color color, Color ink, int size,
             UnityAction pressed, bool big = false)
         {

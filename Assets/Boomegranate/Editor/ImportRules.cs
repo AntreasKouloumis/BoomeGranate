@@ -13,14 +13,15 @@ namespace Boomegranate
 
         void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(Root)) return;
+            bool icon = assetPath.StartsWith("Assets/Boomegranate/Icon/");
+            if (!icon && !assetPath.StartsWith(Root)) return;
             var t = (TextureImporter)assetImporter;
             // The back of a card is the only picture that is seen at an angle.
             t.mipmapEnabled = assetPath.EndsWith("/cardBack.png");
             t.anisoLevel = t.mipmapEnabled ? 4 : 1;
             t.alphaIsTransparency = true;
             t.wrapMode = TextureWrapMode.Clamp;
-            t.textureCompression = TextureImporterCompression.CompressedHQ;
+            t.textureCompression = icon ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
         }
 
         void OnPreprocessAudio()

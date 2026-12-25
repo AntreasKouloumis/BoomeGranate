@@ -234,7 +234,7 @@ namespace Boomegranate
             return spot == Spot.Start ? Quaternion.identity : spot == Spot.End ? Quaternion.Euler(0, 90, 0) : Quaternion.Euler(-90, 0, 0);
         }
 
-        /// <summary>A die with sides of 1. Each picture is on two opposite sides, and its blocks stand out a little.</summary>
+        /// <summary>A die with sides of 1. Each picture is on two opposite sides, and its blocks stand out so little that they do not show from the side.</summary>
         public static Mesh Die
         {
             get
@@ -250,8 +250,8 @@ namespace Boomegranate
                             {
                                 bool block = spot == Spot.Anywhere || i == (spot == Spot.Start ? 0 : 2);
                                 shape.Offset = shape.Turn * new Vector3((i - 1) * .25f, block ? 0 : -.165f, -.5f);
-                                if (block) shape.Slab(.21f, .385f, .07f, .06f, .015f, Ui.Red, Ui.Red);
-                                else shape.Slab(.178f, .06f, .05f, .028f, .012f, Dash, Dash);
+                                if (block) shape.Slab(.21f, .385f, .028f, .06f, .01f, Ui.Red, Ui.Red);
+                                else shape.Slab(.178f, .06f, .022f, .028f, .008f, Dash, Dash);
                             }
                         }
                     return shape;

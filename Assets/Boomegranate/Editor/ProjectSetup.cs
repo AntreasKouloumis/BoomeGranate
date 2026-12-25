@@ -8,41 +8,76 @@ using UnityEngine;
 namespace Boomegranate
 {
     /// <summary>
-    /// Runs once, when the project has no scene yet: creates the scene and sets the player options
-    /// for a portrait phone game. Also adds the Boomegranate menu.
+    /// Creates the scene and sets the player options for a portrait phone game when the project has no scene yet.
+    /// After an update of the game it only sets the new version and the icon. Also adds the Boomegranate menu.
     /// </summary>
     [InitializeOnLoad]
     public static class ProjectSetup
     {
-        const string ScenePath = "Assets/Boomegranate/Main.unity", Apk = "Builds/Boomegranate.apk", Id = "com.boomegranate.game";
+        const string ScenePath = "Assets/Boomegranate/Main.unity", Apk = "Builds/Boomegranate.apk", Id = "com.boomegranate.game",
+            Icons = "Assets/Boomegranate/Icon/", Version = "0.1.4";
+        const int VersionCode = 5;
 
         static ProjectSetup()
         {
-            if (!File.Exists(ScenePath)) EditorApplication.delayCall += Apply;
+            EditorApplication.delayCall += Apply;
+        }
+
+        /// <summary>A higher version number set by hand in the Player settings stays as it is.</summary>
+        static bool UpToDate
+        {
+            get { return File.Exists(ScenePath) && PlayerSettings.Android.bundleVersionCode >= VersionCode; }
         }
 
         static void Apply()
         {
-            if (File.Exists(ScenePath) || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (UpToDate || EditorApplication.isPlayingOrWillChangePlaymode) return;
 
+            PlayerSettings.bundleVersion = Version;
+            PlayerSettings.Android.bundleVersionCode = VersionCode;
+            SetIcons();
+            if (!File.Exists(ScenePath)) FirstSetup();
+            AssetDatabase.SaveAssets();
+        }
+
+        static void FirstSetup()
+        {
             PlayerSettings.companyName = "Boomegranate";
             PlayerSettings.productName = "Boomegranate";
-            PlayerSettings.bundleVersion = "0.1.3";
-            PlayerSettings.Android.bundleVersionCode = 4;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Id);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, Id);
             // 64-bit needs IL2CPP, and current Android phones run only 64-bit apps.
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Boomegranate/Resources/Boomegranate/Art/icon.png");
-            if (icon) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
 
             // The game builds its whole interface in code, so the scene stays empty.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// The plain icon for every platform, then the layered Android icon, which the phone cuts into its own shape:
+        /// background, foreground and one colour for themed icons.
+        /// </summary>
+        static void SetIcons()
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(Icons + "icon.png");
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            var layers = new[] { "iconBack", "iconFront", "iconMono" };
+            // Without Android Build Support this list is empty.
+            foreach (var kind in PlayerSettings.GetSupportedIconKinds(NamedBuildTarget.Android))
+            {
+                var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+                foreach (var i in icons)
+                {
+                    if (i.maxLayerCount < 2) { i.SetTexture(icon); continue; }
+                    for (int layer = 0; layer < Mathf.Min(i.maxLayerCount, layers.Length); layer++)
+                        i.SetTexture(AssetDatabase.LoadAssetAtPath<Texture2D>(Icons + layers[layer] + ".png"), layer);
+                }
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+            }
         }
 
         [MenuItem("Boomegranate/Build and Run on Phone")]
