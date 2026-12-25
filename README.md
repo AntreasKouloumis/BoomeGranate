@@ -27,7 +27,7 @@ To try it on the computer, press Play with the Game view set to a portrait size 
 | Interface text (English, Greek) | `Scripts/App/Texts.cs` |
 | Fuse times | `Fuses` in `Scripts/App/Settings.cs` |
 | Sounds | WAV files in `Resources/Boomegranate/Audio`, keep the file names |
-| Icon | `Assets/Boomegranate/Icon`, keep the file names. The 3D model is `ArtSource/icon.py` (Blender) |
+| Icon | `Assets/Boomegranate/Icon`, keep the file names. Other sizes are in `ArtSource/Icons`, the 3D model is `ArtSource/icon.py` (Blender) |
 | Rules | `Scripts/Core/Match.cs` |
 
 Rules tests: Window > General > Test Runner > EditMode > Run All.

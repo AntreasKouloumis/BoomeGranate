@@ -2,7 +2,7 @@
 
 python ArtSource/icon.py [size] [samples]        needs Python with bpy, numpy, scikit-image and pillow
 
-Writes the transparent icon, its 256 px copy for the README and the three Android layers.
+Writes the transparent icon, its smaller copies and the three Android layers.
 """
 import math
 import os
@@ -306,6 +306,8 @@ icon = Image.open(r.filepath).convert('RGBA')
 icon.load()
 save(icon, FOLDER, 'icon.png')
 save(icon.convert('RGBa').resize((256, 256), Image.LANCZOS).convert('RGBA'), '.github/icon.png')
+for n in (24, 128, 384):
+    save(icon.convert('RGBa').resize((n, n), Image.LANCZOS).convert('RGBA'), 'ArtSource/Icons/Boomegranate %d.png' % n)
 save(placed(icon, FRONT_WIDE), FOLDER, 'iconFront.png')
 
 # A plain sea blue that is lighter behind the fruit.
