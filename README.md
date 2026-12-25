@@ -2,7 +2,7 @@
 
 A pass-the-phone word game for 2 to 12 players. The phone ticks like a bomb. Whoever holds it when the pomegranate bursts takes the card.
 
-Made for Unity 6 (6000.0 or newer). Version 0.1.2.
+Made for Unity 6 (6000.0 or newer). Version 0.1.3.
 
 ## Put it on an Android phone
 

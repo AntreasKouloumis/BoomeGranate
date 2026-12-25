@@ -7,14 +7,16 @@ namespace Boomegranate
     /// <summary>The ticking round. The phone is the bomb, so nothing here reacts to a short tap.</summary>
     public sealed class LiveView : View
     {
-        const float Depth = 18, Flight = .55f;
+        const float Flight = .55f, CardTop = 214;
 
-        RectTransform slot, front;
-        Transform card;
         Stage3D stage;
+        PlayCard card;
+        RectTransform slot;
         Bomb bomb;
-        Vector3 bombHome, bombStart, cardHome, cardStart;
-        float radius, clock;
+        Vector3 bombHome, bombStart;
+        float radius, clock, cardHeight;
+        HoldButton retake;
+        bool turning;
         GameObject pausePanel;
 
         protected override void Build()
@@ -26,26 +28,14 @@ namespace Boomegranate
             Ui.Label(strip, T(m.Spot.ToString()), 166, 12, 790, 78, 62, Ui.Ink, TextAnchor.MiddleLeft, true, true);
             Ui.Label(strip, T(m.Spot + "Hint"), 168, 88, 790, 46, 34, Ui.Ink, TextAnchor.MiddleLeft, false, true);
 
-            float pomeSize = PomeSize(H), cardTop = 214, cardHeight = H - cardTop - pomeSize - 210;
+            float pomeSize = PomeSize(H);
+            cardHeight = H - CardTop - pomeSize - 210;
             radius = Radius(H);
             stage = Stage();
-            // The front of the card lies exactly on the interface, so the letters keep their place when they move there.
-            cardHome = stage.At(540, cardTop + cardHeight / 2, Depth / 2);
-            cardStart = stage.At(Game.Pile.x, Game.Pile.y, 60);
-            card = stage.AddCard(null, 980, cardHeight, Depth, 48);
-            var letters = new GameObject("Letters", typeof(Canvas), typeof(CanvasScaler));
-            letters.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-            letters.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = Column.GetComponentInParent<Canvas>().scaleFactor;
-            var face = letters.GetComponent<RectTransform>();
-            face.SetParent(card, false);
-            face.sizeDelta = new Vector2(980, cardHeight);
-            face.localPosition = new Vector3(0, 0, -Depth / 2 - 1);
-            front = Ui.Fill(face, "Front");
-            slot = Ui.Box(Column, "Card", 50, cardTop, 980, cardHeight);
-            Rows(m.Card, m.Spot, cardHeight);
-            Turn(0);
+            slot = Ui.Box(Column, "Card", 50, CardTop, 980, cardHeight);
+            Deal();
 
-            float py = cardTop + cardHeight + 60;
+            float py = CardTop + cardHeight + 60;
             bombHome = stage.At(540, py + pomeSize * .6f);
             // The fruit starts in front of the card, so the two never cut through each other.
             bombStart = stage.At(Game.Pile.x, Game.Pile.y - 140, -170);
@@ -53,21 +43,38 @@ namespace Boomegranate
             bomb.Light();
             bomb.Burn(0, 0, false);
 
-            var hold = Ui.Box(Column, "Hold", 340, H - 116, 400, 86);
-            Ui.Paint(hold, "panel", Ui.DeepBlue, 1.6f).raycastTarget = true;
-            var bar = Ui.Box(hold, "Bar", 24, 70, 0, 8);
-            bar.pivot = new Vector2(0, .5f);
-            bar.anchoredPosition = new Vector2(24, -74);
-            Ui.Paint(bar, null, Ui.Yellow);
-            Ui.Label(hold, T("hold"), 20, 0, 360, 76, 36, Ui.White, TextAnchor.MiddleCenter, false, true);
-            var h = hold.gameObject.AddComponent<HoldButton>();
-            h.Bar = bar; h.BarWidth = 352; h.Held = Pause;
+            HoldButton.Make(Column, T("hold"), 50, H - 116, 480, 86, Pause);
+            retake = HoldButton.Make(Column, T("retake"), 550, H - 116, 480, 86, Retake);
+            if (!m.CanRetake) retake.Disable();
 
             PausePanel();
             Game.Sounds.Light();
             Game.Sounds.Card();
             Game.Sounds.StartClock();
-            StartCoroutine(Flip());
+        }
+
+        void Deal()
+        {
+            card = new PlayCard(stage, stage.At(540, CardTop + cardHeight / 2), stage.At(Game.Pile.x, Game.Pile.y, 60), 980, cardHeight, Column.GetComponentInParent<Canvas>().scaleFactor);
+            Rows(Game.Match.Card, Game.Match.Spot, cardHeight);
+            StartCoroutine(Flip(card));
+        }
+
+        /// <summary>One new card per round. The fuse keeps burning.</summary>
+        void Retake()
+        {
+            if (turning || !Game.Match.CanRetake) return;
+            Game.Retake();
+            retake.Disable();
+            StartCoroutine(Return(card));
+            Deal();
+        }
+
+        static IEnumerator Return(PlayCard old)
+        {
+            old.PickUp();
+            yield return Animate(.5f, old.Leave);
+            old.Remove();
         }
 
         public static float PomeSize(float h) { return Mathf.Clamp(h * .27f, 440, 640); }
@@ -89,13 +96,13 @@ namespace Boomegranate
         /// <summary>The letters, with dots on the side where the rest of the word goes.</summary>
         void Row(string letters, string language, Spot spot, ref float y, float h, Color color, ref bool first)
         {
-            if (!first) Ui.Paint(Ui.Box(front, "Line", 50, y - 2, 880, 4), null, Ui.Fade(Ui.Ink, .15f));
+            if (!first) Ui.Paint(Ui.Box(card.Front, "Line", 50, y - 2, 880, 4), null, Ui.Fade(Ui.Ink, .15f));
             first = false;
-            Ui.Label(front, language, 50, y + 14, 400, 44, 32, Ui.Fade(Ui.Ink, .7f), TextAnchor.MiddleLeft);
+            Ui.Label(card.Front, language, 50, y + 14, 400, 44, 32, Ui.Fade(Ui.Ink, .7f), TextAnchor.MiddleLeft);
             // Long groups shrink, so the three dots on each side stay on the card.
             int size = (int)Mathf.Min(h * .62f, 230, 432 / (letters.Length * .475f + .765f));
             float width = letters.Length * size * .95f, mid = y + h / 2 + 14, dot = size * .15f;
-            Ui.Label(front, letters, 0, mid - h * .4f, 980, h * .8f, size, color, TextAnchor.MiddleCenter, true);
+            Ui.Label(card.Front, letters, 0, mid - h * .4f, 980, h * .8f, size, color, TextAnchor.MiddleCenter, true);
             for (int i = 0; i < 3; i++)
             {
                 float away = 490 - width / 2 - 34 - (i + 1) * dot * 1.7f;
@@ -105,22 +112,14 @@ namespace Boomegranate
             y += h;
         }
 
-        void Dot(float x, float y, float size) { Ui.Paint(Ui.Box(front, "dot", x, y, size, size), "dot", Ui.Fade(Ui.Ink, .3f)); }
+        void Dot(float x, float y, float size) { Ui.Paint(Ui.Box(card.Front, "dot", x, y, size, size), "dot", Ui.Fade(Ui.Ink, .3f)); }
 
-        IEnumerator Flip()
+        IEnumerator Flip(PlayCard c)
         {
-            yield return Animate(.8f, Turn);
-            // From here on the letters are plain interface text on the resting card.
-            front.SetParent(slot, false);
-        }
-
-        /// <summary>The card leaves the pile face down, comes up and turns over its top edge until the letters face the players.</summary>
-        void Turn(float t)
-        {
-            float go = EaseOut(Mathf.Clamp01(t * 1.25f)), over = t * t * (3 - 2 * t), arc = Mathf.Sin(t * Mathf.PI);
-            card.localPosition = Vector3.Lerp(cardStart, cardHome, go) + new Vector3(0, 0, -160 * arc);
-            card.localRotation = Quaternion.Euler(0, 16 * arc, -8 * arc) * Quaternion.AngleAxis(Mathf.Lerp(-118, -360, over), Vector3.right);
-            card.localScale = Vector3.one * Mathf.Lerp(.31f, 1, go);
+            turning = true;
+            yield return Animate(.8f, c.Come);
+            c.Rest(slot);
+            turning = false;
         }
 
         void Update()

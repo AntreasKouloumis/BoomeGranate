@@ -71,10 +71,32 @@ namespace Boomegranate
     public sealed class HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         public const float Seconds = .6f;
-        public Action Held;
-        public RectTransform Bar;
-        public float BarWidth;
-        float down = -1;
+        Action held;
+        RectTransform bar;
+        float barWidth, down = -1;
+
+        public static HoldButton Make(Transform parent, string words, float x, float y, float w, float h, Action held)
+        {
+            var box = Ui.Box(parent, "Hold", x, y, w, h);
+            Ui.Paint(box, "panel", Ui.DeepBlue, 1.6f).raycastTarget = true;
+            var b = box.gameObject.AddComponent<HoldButton>();
+            b.held = held; b.barWidth = w - 48;
+            b.bar = Ui.Box(box, "Bar", 24, h - 16, 0, 8);
+            b.bar.pivot = new Vector2(0, .5f);
+            b.bar.anchoredPosition = new Vector2(24, 12 - h);
+            Ui.Paint(b.bar, null, Ui.Yellow);
+            Ui.Label(box, words, 20, 0, w - 40, h - 10, 36, Ui.White, TextAnchor.MiddleCenter, false, true);
+            return b;
+        }
+
+        /// <summary>Greys the button out. It stays on screen but does nothing.</summary>
+        public void Disable()
+        {
+            enabled = false;
+            down = -1;
+            bar.sizeDelta = new Vector2(0, bar.sizeDelta.y);
+            foreach (var g in GetComponentsInChildren<Graphic>()) g.color = Ui.Fade(g.color, g.color.a * .35f);
+        }
 
         public void OnPointerDown(PointerEventData e) { down = 0; }
         public void OnPointerUp(PointerEventData e) { down = -1; }
@@ -83,10 +105,10 @@ namespace Boomegranate
         void Update()
         {
             if (down >= 0) down += Time.unscaledDeltaTime;
-            Bar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01(down / Seconds), Bar.sizeDelta.y);
+            bar.sizeDelta = new Vector2(barWidth * Mathf.Clamp01(down / Seconds), bar.sizeDelta.y);
             if (down < Seconds) return;
             down = -1;
-            Held();
+            held();
         }
     }
 }

@@ -194,6 +194,44 @@ namespace Boomegranate
             Assert.AreEqual(2, m.Leaders().Count);
         }
 
+        [Test] public void OneNewCardPerRound()
+        {
+            var m = NewMatch();
+            for (int round = 1; round <= 6; round++)
+            {
+                var spot = m.Roll();
+                Assert.IsTrue(m.CanRetake);
+                Assert.Throws<InvalidOperationException>(() => m.Retake());
+                var first = m.Light();
+                m.Burn(3);
+                float length = m.Fuse.Length;
+                var second = m.Retake();
+                Assert.AreNotSame(first, second);
+                Assert.AreSame(second, m.Card);
+                Assert.IsTrue(second.Fits(spot));
+                Assert.AreEqual(3, m.Fuse.Burned, .001f);
+                Assert.AreEqual(length, m.Fuse.Length);
+                Assert.IsFalse(m.CanRetake);
+                Assert.Throws<InvalidOperationException>(() => m.Retake());
+                Assert.IsTrue(m.Played.Contains(first.Greek) && m.Played.Contains(second.Greek));
+                while (!m.Burn(.1f)) { }
+                m.GiveCard(m.Players[0]);
+                Assert.AreSame(second, m.Players[0].Cards.Last());
+                Assert.AreEqual(round, m.Players[0].Cards.Count);
+            }
+        }
+
+        [Test] public void ReplayedRoundKeepsTheNewCardUsed()
+        {
+            var m = NewMatch();
+            m.Roll(); m.Light(); m.Retake(); m.CancelRound();
+            m.Roll(); m.Light();
+            Assert.IsFalse(m.CanRetake);
+            while (!m.Burn(.1f)) { }
+            m.GiveCard(m.Players[1]);
+            Assert.IsTrue(m.CanRetake);
+        }
+
         [Test] public void CancelledRoundIsReplayed()
         {
             var m = NewMatch();

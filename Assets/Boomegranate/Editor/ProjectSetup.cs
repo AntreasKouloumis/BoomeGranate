@@ -27,8 +27,8 @@ namespace Boomegranate
 
             PlayerSettings.companyName = "Boomegranate";
             PlayerSettings.productName = "Boomegranate";
-            PlayerSettings.bundleVersion = "0.1.2";
-            PlayerSettings.Android.bundleVersionCode = 3;
+            PlayerSettings.bundleVersion = "0.1.3";
+            PlayerSettings.Android.bundleVersionCode = 4;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Id);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, Id);
