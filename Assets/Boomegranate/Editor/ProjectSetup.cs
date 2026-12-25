@@ -15,8 +15,8 @@ namespace Boomegranate
     public static class ProjectSetup
     {
         const string ScenePath = "Assets/Boomegranate/Main.unity", Apk = "Builds/Boomegranate.apk", Id = "com.boomegranate.game",
-            Icons = "Assets/Boomegranate/Icon/", Version = "0.1.6";
-        const int VersionCode = 7;
+            Icons = "Assets/Boomegranate/Icon/", Version = "0.1.7";
+        const int VersionCode = 8;
 
         static ProjectSetup()
         {

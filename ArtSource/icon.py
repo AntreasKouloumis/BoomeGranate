@@ -164,7 +164,7 @@ def linear(color):
     return [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c] + [1]
 
 
-def look(color, rough=.32, coat=.35, soft=.10, glow=0):
+def look(color, rough=.46, coat=0, soft=.10, glow=0):
     m = bpy.data.materials.new(color)
     m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
@@ -218,14 +218,14 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 step = .014 if SIZE > 500 else .024
 parts = [
     solid(skin, (-1.25, -1.25, -1.15), (1.25, 1.25, 1.95), step, 'skin', shaded(look(RED), '#f0263a', '#c90d2b', -1, 1.7)),
-    solid(pith, (-1.1, -1.1, -1.1), (1.1, 1.1, 1.1), step, 'pith', look(CREAM, .5, .1, .15, .22)),
-    solid(seeds, (-1, -1.1, -1), (1, .2, 1), step * .7, 'seeds', look(SEED, .12, .8, .35)),
+    solid(pith, (-1.1, -1.1, -1.1), (1.1, 1.1, 1.1), step, 'pith', look(CREAM, .55, 0, .15, .22)),
+    solid(seeds, (-1, -1.1, -1), (1, .2, 1), step * .7, 'seeds', look(SEED, .36, .10, .30)),
 ]
 end = Vector((.55, -.12, 1.90))
 parts.append(tube([(0, 0, .95), (.01, 0, 1.36), (.18, -.04, 1.72), end], .105, look(FUSE, .5, .15, 0)))
 for o in parts:
     o.matrix_world = Matrix.Rotation(math.radians(LEAN), 4, 'Y') @ o.matrix_world
-spark = solid(star, (-.5, -.25, -.5), (.5, .25, .5), .006 if SIZE > 500 else .01, 'spark', shaded(look(YELLOW, .3, .3, .15, .10), '#ffd23a', '#ff9f0a', -.42, .36))
+spark = solid(star, (-.5, -.25, -.5), (.5, .25, .5), .006 if SIZE > 500 else .01, 'spark', shaded(look(YELLOW, .45, 0, .15, .10), '#ffd23a', '#ff9f0a', -.42, .36))
 spark.location = Matrix.Rotation(math.radians(LEAN), 4, 'Y') @ end + Vector((.24, -.14, .04))
 spark.scale = (1.24,) * 3
 spark.rotation_euler = (math.radians(-8), 0, math.radians(-14))
@@ -305,7 +305,7 @@ def placed(image, wide, dy=0.):
 icon = Image.open(r.filepath).convert('RGBA')
 icon.load()
 save(icon, FOLDER, 'icon.png')
-save(icon.convert('RGBa').resize((256, 256), Image.LANCZOS).convert('RGBA'), '.github/icon.png')
+save(icon.convert('RGBa').resize((384, 384), Image.LANCZOS).convert('RGBA'), '.github/icon.png')
 for n in (24, 128, 384):
     save(icon.convert('RGBa').resize((n, n), Image.LANCZOS).convert('RGBA'), 'ArtSource/Icons/Boomegranate %d.png' % n)
 save(placed(icon, FRONT_WIDE), FOLDER, 'iconFront.png')
