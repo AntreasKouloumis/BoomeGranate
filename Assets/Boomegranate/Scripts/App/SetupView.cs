@@ -19,8 +19,8 @@ namespace Boomegranate
             var stage = Stage(0, y - 60, 290, 290);
             bomb = new Bomb(stage, stage.At(140, y + 104), 74);
             Ui.Label(Column, "Boomegranate", 250, y + 6, 780, 110, 88, Ui.White, TextAnchor.MiddleLeft, true, true);
-            Ui.Label(Column, T("tagline"), 254, y + 112, 560, 56, 36, Ui.Cream, TextAnchor.MiddleLeft, false, true);
-            Ui.Button(Column, Texts.Greek ? "English" : "Ελληνικά", 820, y + 106, 210, 78, Ui.DeepBlue, Ui.White, 32, () =>
+            Ui.Label(Column, T("tagline"), 254, y + 120, 560, 56, 36, Ui.Cream, TextAnchor.MiddleLeft, false, true);
+            Ui.Button(Column, Texts.Greek ? "English" : "Ελληνικά", 820, y + 122, 210, 78, Ui.DeepBlue, Ui.White, 32, () =>
             {
                 Keep(); Texts.Greek = !Texts.Greek; s.Save(); Game.Sounds.Tap(); Game.Reopen();
             });
