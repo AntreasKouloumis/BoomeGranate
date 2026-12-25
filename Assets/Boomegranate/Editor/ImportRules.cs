@@ -8,11 +8,16 @@ namespace Boomegranate
     {
         const string Root = "Assets/Boomegranate/Resources/";
 
+        /// <summary>A higher number makes Unity import the files again after a change here.</summary>
+        public override uint GetVersion() { return 1; }
+
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(Root)) return;
             var t = (TextureImporter)assetImporter;
-            t.mipmapEnabled = false;
+            // The back of a card is the only picture that is seen at an angle.
+            t.mipmapEnabled = assetPath.EndsWith("/cardBack.png");
+            t.anisoLevel = t.mipmapEnabled ? 4 : 1;
             t.alphaIsTransparency = true;
             t.wrapMode = TextureWrapMode.Clamp;
             t.textureCompression = TextureImporterCompression.CompressedHQ;

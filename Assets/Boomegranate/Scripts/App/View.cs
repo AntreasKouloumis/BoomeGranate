@@ -16,6 +16,7 @@ namespace Boomegranate
         protected RectTransform Column;
         protected float H;
         public const float W = 1080;
+        Stage3D stage;
 
         public void Open(Game game, RectTransform column, float height)
         {
@@ -24,6 +25,18 @@ namespace Boomegranate
         }
 
         protected abstract void Build();
+
+        /// <summary>A 3D scene over a part of the column. The next interface pieces go on top of it.</summary>
+        protected Stage3D Stage(float x, float y, float width, float height) { return stage = new Stage3D(Column, x, y, width, height); }
+
+        /// <summary>A 3D scene over the whole screen, also beyond the safe area.</summary>
+        protected Stage3D Stage()
+        {
+            var size = Game.Cover;
+            return Stage(W / 2 - size.x / 2, H / 2 - size.y / 2, size.x, size.y);
+        }
+
+        public void Close() { if (stage != null) stage.Close(); }
 
         /// <summary>Android back button or Escape.</summary>
         public virtual void Back() { }

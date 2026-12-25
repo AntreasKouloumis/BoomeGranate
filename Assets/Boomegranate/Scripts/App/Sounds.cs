@@ -36,5 +36,8 @@ namespace Boomegranate
 
         /// <summary>0 at each tick or tock, rising to 1 just before the next one. Drives the pulse on screen.</summary>
         public float Beat { get { return clock.isPlaying ? Mathf.Repeat(clock.time * 2, 1) : 1; } }
+
+        /// <summary>True in the second half of every second, after the tock.</summary>
+        public bool Tock { get { return Mathf.Repeat(clock.time, 1) >= .5f; } }
     }
 }

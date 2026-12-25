@@ -7,13 +7,19 @@ namespace Boomegranate
     /// <summary>Between rounds: the score, the die, then the pomegranate on top of the draw pile.</summary>
     public sealed class TableView : View
     {
-        RectTransform die, pome;
-        Image dieFace;
+        const float Fruit = 122;
+        static readonly Quaternion seenFromAbove = Quaternion.AngleAxis(-28, Vector3.right);
+
+        Stage3D stage;
+        Die die;
+        Bomb bomb;
+        Transform cards;
+        RectTransform dieTap, pileTap;
         Text title, hint;
         Button action, undo;
         GameObject question;
         float dieY;
-        bool busy;
+        bool busy, thrown;
 
         protected override void Build()
         {
@@ -38,23 +44,17 @@ namespace Boomegranate
 
             float bottom = H - 40 - 170;
             dieY = y + (bottom - y - 130) / 2;
+            stage = Stage();
+            // The die is already on its side when the screen is built again after a rotation or a resize.
+            thrown = m.Phase == Phase.Light;
+            die = new Die(stage, stage.At(thrown ? 290 : 540, dieY), 275, thrown ? m.Spot : Spot.Anywhere);
+            dieTap = Ui.Box(Column, "Die", 540 - 190, dieY - 190, 380, 380);
+            Ui.Press(dieTap, Ui.Paint(dieTap, null, Ui.Clear), RollDie);
+            pileTap = Ui.Box(Column, "Pile", 540, dieY - 230, 440, 460);
+            Ui.Press(pileTap, Ui.Paint(pileTap, null, Ui.Clear), LightFuse);
+            pileTap.gameObject.SetActive(false);
             title = Ui.Label(Column, "", 50, bottom - 170, 980, 90, 72, Ui.White, TextAnchor.MiddleCenter, true, true);
             hint = Ui.Label(Column, "", 50, bottom - 82, 980, 56, 38, Ui.Cream, TextAnchor.MiddleCenter, false, true);
-
-            pome = Ui.Box(Column, "Pile", 540, dieY - 230, 440, 460);
-            for (int i = 2; i >= 0; i--)
-            {
-                var card = Ui.Picture(pome, "cardBack", 60, 20, 320, 427).rectTransform;
-                card.localRotation = Quaternion.Euler(0, 0, i * 5 - 4);
-            }
-            Ui.Picture(pome, "fuse", 200, -58, 130, 130);
-            Ui.Picture(pome, "pome", 60, 40, 320, 320);
-            Ui.Press(pome, Ui.Paint(pome, null, Ui.Clear), LightFuse);
-            pome.gameObject.SetActive(false);
-
-            die = Ui.Box(Column, "Die", 540 - 190, dieY - 190, 380, 380);
-            dieFace = Ui.Paint(die, "dieAny", Ui.White);
-            Ui.Press(die, dieFace, RollDie);
 
             action = Ui.Button(Column, T("roll"), 50, bottom, 980, 160, Ui.Yellow, Ui.Ink, 60, () => { if (Game.Match.Phase == Phase.Roll) RollDie(); else LightFuse(); }, true);
 
@@ -64,16 +64,13 @@ namespace Boomegranate
             question = ask.parent.gameObject;
             question.SetActive(false);
 
-            // Reopened after a rotation or a resize with the die already thrown.
-            if (m.Phase == Phase.Light) ShowSpot();
+            if (thrown) ShowSpot();
         }
-
-        static string Face(Spot s) { return s == Spot.Start ? "dieStart" : s == Spot.End ? "dieEnd" : "dieAny"; }
 
         void RollDie()
         {
             if (busy || Game.Match.Phase != Phase.Roll) return;
-            busy = true;
+            busy = thrown = true;
             var spot = Game.Match.Roll();
             if (undo) undo.gameObject.SetActive(false);
             Game.Sounds.Die();
@@ -83,34 +80,63 @@ namespace Boomegranate
 
         IEnumerator Rolling(Spot result)
         {
-            int face = 0;
-            float next = 0, home = die.anchoredPosition.y;
-            yield return Animate(.9f, t =>
-            {
-                if (t >= next && t < .85f) { dieFace.sprite = Ui.Art(Face((Spot)(face++ % 3))); next = t + .05f + t * .12f; }
-                if (t >= .85f) dieFace.sprite = Ui.Art(Face(result));
-                float e = EaseOut(t);
-                die.localRotation = Quaternion.Euler(0, 0, 720 * (1 - e));
-                die.anchoredPosition = new Vector2(540, home + Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3)) * 150 * (1 - t));
-            });
-            yield return new WaitForSeconds(.25f);
-            float x0 = 540, x1 = 300;
-            StartCoroutine(Animate(.3f, t => die.anchoredPosition = new Vector2(Mathf.Lerp(x0, x1, EaseOut(t)), home)));
+            die.Throw(result, new System.Random());
+            yield return Animate(1, die.Roll);
+            yield return new WaitForSeconds(.15f);
+            StartCoroutine(Animate(.35f, t => die.Move(stage.At(Mathf.Lerp(540, 290, EaseOut(t)), dieY))));
             ShowSpot();
-            yield return Animate(.35f, t => pome.localScale = Vector3.one * Pop(t));
+            yield return Animate(.4f, t => Grow(Pop(t)));
             busy = false;
         }
 
         void ShowSpot()
         {
             var spot = Game.Match.Spot;
-            dieFace.sprite = Ui.Art(Face(spot));
-            if (!busy) die.anchoredPosition = new Vector2(300, die.anchoredPosition.y);
             title.text = T(spot.ToString());
             hint.text = T(spot + "Hint");
-            pome.gameObject.SetActive(true);
+            BuildPile();
+            dieTap.gameObject.SetActive(false);
+            pileTap.gameObject.SetActive(true);
             action.GetComponentInChildren<Text>().text = T("light");
             action.interactable = true;
+        }
+
+        /// <summary>Five cards on the table, seen a little from above, with the pomegranate on top.</summary>
+        void BuildPile()
+        {
+            cards = stage.Group("Pile");
+            var shadow = stage.AddSpot(Ui.Fade(Ui.Ink, .5f), false, cards);
+            shadow.T.localPosition = new Vector3(20, -45, 230);
+            shadow.T.localScale = new Vector3(620, 420, 1);
+            var flat = Quaternion.Euler(-90, 0, 0);
+            float[] turns = { 9, -6, 4, -11, 2 };
+            for (int i = 0; i < turns.Length; i++)
+            {
+                var card = stage.AddCard(cards, 300, 400, 10, 26);
+                card.localRotation = seenFromAbove * Quaternion.AngleAxis(turns[i], Vector3.up) * flat;
+                card.localPosition = seenFromAbove * new Vector3(0, i * 12, 0);
+            }
+            var contact = stage.AddSpot(Ui.Fade(Ui.Ink, .75f), false, cards);
+            contact.T.localRotation = seenFromAbove * flat;
+            contact.T.localPosition = seenFromAbove * new Vector3(14, turns.Length * 12, -8);
+            contact.T.localScale = new Vector3(Fruit * 2.3f, Fruit * 2.1f, 1);
+            bomb = new Bomb(stage, Vector3.zero, Fruit, false);
+            Game.Pile = new Vector2(760, dieY + 110);
+            Grow(1);
+        }
+
+        void Grow(float size)
+        {
+            size = Mathf.Max(.01f, size);
+            cards.localPosition = stage.At(Game.Pile.x, Game.Pile.y);
+            cards.localScale = Vector3.one * size;
+            bomb.Move(cards.localPosition + seenFromAbove * new Vector3(0, 48 + Fruit * .84f, 0) * size, Fruit * size);
+        }
+
+        void Update()
+        {
+            if (!thrown) die.Sway(Time.time);
+            if (bomb != null) bomb.Sway(Time.time);
         }
 
         void LightFuse()

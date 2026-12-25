@@ -17,6 +17,19 @@ namespace Boomegranate
         /// <summary>A game from before the app was closed. The setup screen offers to carry on with it.</summary>
         public Match Unfinished { get; private set; }
 
+        /// <summary>Where the draw pile stood on the table, so the card and the pomegranate can fly from there.</summary>
+        public Vector2 Pile { get; set; }
+
+        /// <summary>The size that covers the whole screen from the middle of the safe area, with a rim for the shaking.</summary>
+        public Vector2 Cover
+        {
+            get
+            {
+                Vector2 all = canvas.rect.size, middle = (safe.anchorMin + safe.anchorMax) * .5f;
+                return new Vector2(all.x * (1 + 2 * Mathf.Abs(middle.x - .5f)) + 80, all.y * (1 + 2 * Mathf.Abs(middle.y - .5f)) + 80);
+            }
+        }
+
         RectTransform canvas, shaker, safe;
         View view;
         Type viewType;
@@ -80,7 +93,7 @@ namespace Boomegranate
         /// <summary>Rebuilds the current screen from scratch.</summary>
         public void Reopen()
         {
-            if (view) { view.gameObject.SetActive(false); Destroy(view.gameObject); }
+            if (view) { view.Close(); view.gameObject.SetActive(false); Destroy(view.gameObject); }
             float height = builtHeight = safe.rect.height;
             var box = Ui.Box(safe, viewType.Name, 0, 0, View.W, height);
             box.anchorMin = box.anchorMax = new Vector2(.5f, 1);

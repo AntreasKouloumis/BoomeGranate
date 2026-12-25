@@ -8,6 +8,7 @@ namespace Boomegranate
     public sealed class SetupView : View
     {
         const float Gap = 14;
+        Bomb bomb;
 
         protected override void Build()
         {
@@ -15,7 +16,8 @@ namespace Boomegranate
             float extra = Mathf.Max(0, H - 1800);
             float y = 24 + extra * .12f;
 
-            Ui.Picture(Column, "pome", 50, y - 8, 190, 190);
+            var stage = Stage(0, y - 60, 290, 290);
+            bomb = new Bomb(stage, stage.At(140, y + 104), 74);
             Ui.Label(Column, "Boomegranate", 250, y + 6, 780, 110, 88, Ui.White, TextAnchor.MiddleLeft, true, true);
             Ui.Label(Column, T("tagline"), 254, y + 112, 560, 56, 36, Ui.Cream, TextAnchor.MiddleLeft, false, true);
             Ui.Button(Column, Texts.Greek ? "English" : "Ελληνικά", 820, y + 106, 210, 78, Ui.DeepBlue, Ui.White, 32, () =>
@@ -68,6 +70,8 @@ namespace Boomegranate
 
             if (Game.Unfinished != null) AskToCarryOn(Game.Unfinished);
         }
+
+        void Update() { bomb.Sway(Time.time); }
 
         void AskToCarryOn(Match m)
         {

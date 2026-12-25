@@ -7,8 +7,6 @@ namespace Boomegranate
     /// <summary>The explosion, then the question of who was holding the phone. After an undo only the question comes back.</summary>
     public sealed class BoomView : View
     {
-        const int Seeds = 44;
-
         protected override void Build()
         {
             var m = Game.Match;
@@ -21,20 +19,14 @@ namespace Boomegranate
             Stain(stains, "splatB", 160, H * .78f, 620, r.Next(360), Ui.DarkRed, .05f);
             Stain(stains, "splatA", 940, H * .7f, 520, r.Next(360), Ui.Red, .08f);
 
-            var boom = Ui.Label(Column, T("boom"), 20, cy - 150, 1040, 300, 210, Ui.White, TextAnchor.MiddleCenter, true, true).rectTransform;
+            Stage3D stage = undone ? null : Stage();
+            var boom = Ui.Box(Column, "Boom", 20, cy - 150, 1040, 300);
+            // Dark copies under the word make its letters look solid.
+            for (int i = 7; i >= 0; i--) Ui.Label(boom, T("boom"), i * 1.5f, i * 3, 1040, 300, 210, i == 0 ? Ui.White : Ui.DarkRed, TextAnchor.MiddleCenter, true, true);
             StartCoroutine(Ask(m, undone ? .2f : 1.5f));
             if (undone) return;
-            StartCoroutine(Animate(.35f, t => boom.localScale = Vector3.one * Mathf.Max(.01f, Pop(t))));
-
-            var shells = new[] { Ui.Picture(stains, "halfA", cx - 210, cy - 210, 420, 420).rectTransform, Ui.Picture(stains, "halfA", cx - 210, cy - 210, 420, 420).rectTransform };
-            StartCoroutine(Fly(shells[0], new Vector2(-620, 1700), 300, 1.6f));
-            StartCoroutine(Fly(shells[1], new Vector2(620, 1800), -340, 1.6f));
-            for (int i = 0; i < Seeds; i++)
-            {
-                float size = 26 + (float)r.NextDouble() * 44, angle = (float)r.NextDouble() * Mathf.PI * 2, speed = 500 + (float)r.NextDouble() * 1500;
-                var seed = Ui.Picture(stains, "seed", cx - size / 2, cy - size / 2, size, size).rectTransform;
-                StartCoroutine(Fly(seed, new Vector2(Mathf.Cos(angle) * speed, Mathf.Sin(angle) * speed + 500), r.Next(-700, 700), 1.7f));
-            }
+            StartCoroutine(Word(boom));
+            StartCoroutine(Explode(stage, new Blast(stage, stage.At(cx, cy), LiveView.Radius(H), r)));
 
             Game.Sounds.Boom();
             Game.StartCoroutine(Game.Shake());
@@ -54,16 +46,18 @@ namespace Boomegranate
             yield return Animate(.18f, t => s.localScale = Vector3.one * EaseOut(t));
         }
 
-        static IEnumerator Fly(RectTransform thing, Vector2 speed, float spin, float seconds)
+        /// <summary>The word waits for the flash to fade, then pops up.</summary>
+        static IEnumerator Word(RectTransform word)
         {
-            var from = thing.anchoredPosition;
-            yield return Animate(seconds, t =>
-            {
-                float s = t * seconds;
-                thing.anchoredPosition = from + speed * s + new Vector2(0, -1900 * s * s);
-                thing.localRotation = Quaternion.Euler(0, 0, spin * s);
-            });
-            thing.gameObject.SetActive(false);
+            word.localScale = Vector3.zero;
+            yield return new WaitForSeconds(.12f);
+            yield return Animate(.35f, t => word.localScale = Vector3.one * Mathf.Max(.01f, Pop(t)));
+        }
+
+        static IEnumerator Explode(Stage3D stage, Blast blast)
+        {
+            yield return Animate(Blast.Seconds, t => blast.At(t * Blast.Seconds));
+            stage.Hide();
         }
 
         IEnumerator Ask(Match m, float wait)
