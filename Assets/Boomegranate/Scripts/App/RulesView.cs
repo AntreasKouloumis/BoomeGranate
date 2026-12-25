@@ -11,7 +11,7 @@ namespace Boomegranate
 
             float paper = H - 180 - 40;
             var p = Ui.Panel(Column, 50, 180, 980, paper, Ui.Cream).transform;
-            float step = Mathf.Min(210, (paper - 420) / 5), y = 40;
+            float step = Mathf.Min(240, (paper - 420) / 5), y = 40;
             for (int i = 1; i <= 5; i++, y += step)
             {
                 Ui.Label(p, i.ToString(), 36, y, 100, step - 20, 72, Ui.Red, TextAnchor.UpperCenter, true);
