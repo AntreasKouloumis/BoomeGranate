@@ -1,0 +1,7 @@
+{
+    "name": "Boomegranate.Core",
+    "rootNamespace": "Boomegranate",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

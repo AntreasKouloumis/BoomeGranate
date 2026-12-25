@@ -1,0 +1,161 @@
+# greek|english|cypriot|spots (S start, E end, A anywhere)|cypriot word|meaning en|meaning el
+ΠΑ|PA|ΠΠΑ|SA|ππαράς|money|λεφτά
+ΠΕ|PER|ΠΕ|SA|πεζούνιν|pigeon|περιστέρι
+ΠΑΙ|PE|ΠΑΙ|SA|παίδκιος|lad|παλικάρι
+ΠΙ|PI|ΠΙ|SA|πιθκιαύλιν|shepherd's flute|φλογέρα
+ΠΟ|PO|ΠΟ|SA|ποτζεί|over there|εκεί πέρα
+ΠΡΟ|PRO|ΠΡΟ|SA|προζύμιν|sourdough|προζύμι
+ΠΛΑ|PLA|ΠΛΑ|SA|πλάσμαν|person|άνθρωπος
+ΠΟΛ|POL|ΠΟΛΛ|SA|πολλά|very|πολύ
+ΠΑΡ|PAR|ΠΠΑΡ|SA|άππαρος|horse|άλογο
+ΤΑ|TA|ΤΤΑ|SA|τταβάς|lamb baked in a clay pot|αρνί στο πήλινο
+ΤΕ|TE|ΤΤΕ|SEA|ποττέ|never|ποτέ
+ΤΟ|TO|ΤΟ|SA|αυτοτζίνητον|car|αυτοκίνητο
+ΤΡ|TR|ΤΡ|SA|άστρον|star|αστέρι
+ΤΡΙ|TRI|ΤΡΙ|SA|τριαντάφυλλον|rose|τριαντάφυλλο
+ΤΡΑ|TRA|ΤΡΑ|A|τραπέζιν|table|τραπέζι
+ΤΙ|TI|ΤΙ|SA|πατίχα|watermelon|καρπούζι
+ΤΗ|TY|ΤΗ|EA|τηάνιν|frying pan|τηγάνι
+ΚΑ|CA|ΚΑ|SA|κάττος|tomcat|γάτος
+ΚΕ|KE|ΤΖΕ|EA|τζερίν|candle|κερί
+ΚΟ|CO|ΚΟ|SA|κοτζιάκαρη|old woman|γριά
+ΚΙ|KI|ΤΖΙ|SA|τζιαι|and|και
+ΚΟΥ|CU|ΚΟΥ|SA|κουππέπια|stuffed vine leaves|ντολμαδάκια
+ΚΡ|CR|ΚΡ|SA|κρασίν|wine|κρασί
+ΚΛ|CL|ΚΛ|SA|εκκλησιά|church|εκκλησία
+ΚΑΡ|CAR|ΚΑΡ|SA|καρκιά|heart|καρδιά
+ΚΟΡ|COR|ΚΟΡ|SA|κορού|girl|κοπέλα
+ΚΑΝ|CAN|ΚΑΝ|SA|κανεί|enough|φτάνει
+ΜΑ|MA|ΜΑ|SA|μάππα|football|μπάλα
+ΜΕ|ME|ΜΕ|SEA|τζειαμέ|there|εκεί
+ΜΙ|MI|ΜΙ|SA|μίλλα|fat|λίπος
+ΜΟ|MO|ΜΟ|SA|μούττη|nose|μύτη
+ΜΑΝ|MAN|ΜΑΝ|SA|μανιτάριν|mushroom|μανιτάρι
+ΜΟΝ|MON|ΜΟΝ|SA|λεμόνιν|lemon|λεμόνι
+ΜΑΡ|MAR|ΜΑΡ|SA|μαρκώννω|to feel cold|κρυώνω
+ΜΕΝ|MEN|ΜΕΝ|A|μεν|don't|μην
+ΜΠΑ|BA|ΜΠΑ|SA|κουμπάρος|best man, mate|κουμπάρος
+ΜΠΟ|BO|ΜΠΟ|SA|καμπόσον|quite a lot|αρκετό
+ΜΠΕ|BE|ΜΠΕ|SA|αμπέλιν|vineyard|αμπέλι
+ΝΑ|NA|ΝΑ|SA|πνάζω|to rest|ξεκουράζομαι
+ΝΕ|NE|ΝΕ|SEA|νερόν|water|νερό
+ΝΟ|NO|ΝΟ|SA|στενόν|alley|στενό
+ΝΙ|NI|ΝΙ|A|αγγόνιν|grandchild|εγγόνι
+ΝΗ|NY|ΝΗ|EA|κυνήιν|hunting|κυνήγι
+ΣΑ|SA|ΣΑ|SA|σάζω|to fix|φτιάχνω
+ΣΕ|SE|ΣΙΕ|SEA|σιεφταλιά|grilled pork parcel|κεφτές σε μπόλια
+ΣΗ|SH|ΣΗ|EA|μεσημέριν|noon|μεσημέρι
+ΣΙ|SI|ΣΙ|SA|σιόνιν|snow|χιόνι
+ΣΟ|SO|ΣΟ|SA|σούβλα|charcoal-spit meat|κρέας στα κάρβουνα
+ΣΥ|SU|ΣΥ|SA|συντυχάννω|to chat|κουβεντιάζω
+ΣΤ|ST|ΣΤ|SA|αστροπελέτζιν|thunderbolt|αστροπελέκι
+ΣΤΑ|STA|ΣΤΑ|SA|σταφύλιν|grape|σταφύλι
+ΣΤΟ|STO|ΣΤΟ|SA|στόμαν|mouth|στόμα
+ΣΤΕ|EST|ΣΤΕ|EA|στετέ|grandma|γιαγιά
+ΣΠ|SP|ΣΠ|SA|σπίτιν|house|σπίτι
+ΣΚ|SC|ΣΚ|SA|σκαλαπούνταρος|Christmas goblin|καλικάντζαρος
+ΡΑ|RA|ΡΑ|A|χωράφιν|field|χωράφι
+ΡΕ|RE|ΡΕ|EA|ρέσιν|wedding wheat dish|γαμήλιο πιλάφι από σιτάρι
+ΡΙ|RI|ΡΙ|A|μαχαίριν|knife|μαχαίρι
+ΡΟ|RO|ΡΟ|SA|ρότσος|rock|βράχος
+ΡΙΑ|RY|ΡΚΑ|EA|σιέρκα|hands|χέρια
+ΛΑ|LA|ΛΑ|SA|λαλώ|to say|λέω
+ΛΕ|LE|ΛΛΕ|SEA|κκελλέ|head|κεφάλι
+ΛΙ|LI|ΛΛΙ|SA|λλίον|a little|λίγο
+ΛΟ|LO|ΛΟ|SA|κολοκάσιν|taro root|κολοκάσι
+ΛΗ|LY|ΛΗ|EA|αλήθκεια|truth|αλήθεια
+ΦΑ|FA|ΦΑ|SA|φαΐν|food|φαγητό
+ΦΕ|FE|ΦΕ|SA|φεγγάριν|moon|φεγγάρι
+ΦΙ|FI|ΦΙ|SA|φιλίν|kiss|φιλί
+ΦΟ|FO|ΦΟ|SA|φόος|fear|φόβος
+ΦΟΡ|FOR|ΦΟΡ|SA|φορτώννω|to load|φορτώνω
+ΦΡ|FR|ΦΡ|SA|φρύδιν|eyebrow|φρύδι
+ΒΑ|VA|ΒΑ|SA|βάλλω|to put|βάζω
+ΒΕ|WE|ΒΕ|SA|βέρκα|thin stick|βέργα
+ΒΙ|VI|ΒΙ|SA|βιολίν|violin|βιολί
+ΒΟ|WO|ΒΟΥ|SA|βουρώ|to run|τρέχω
+ΒΡ|BR|ΒΡ|SA|βροσιή|rain|βροχή
+ΔΙ|DI|ΔΙ|SA|διώ|to give|δίνω
+ΔΙΑ|DIS|ΘΚΙΑ|SA|θκιαβάζω|to read|διαβάζω
+ΔΕ|DE|ΔΕ|SA|δεντρόν|tree|δέντρο
+ΔΟ|DO|ΔΟ|SA|δόντιν|tooth|δόντι
+ΔΑ|DA|ΔΑ|SA|δακκάννω|to bite|δαγκώνω
+ΔΡ|DR|ΔΡ|A|δρεπάνιν|sickle|δρεπάνι
+ΘΕ|TH|ΘΕ|SA|θέρος|harvest|θερισμός
+ΓΑ|GA|ΓΑ|SA|γάρος|donkey|γάιδαρος
+ΓΟ|GO|ΓΟ|SA|γόνατον|knee|γόνατο
+ΓΡ|GR|ΓΡ|SA|γρουσάφιν|gold|χρυσάφι
+ΓΕ|GE|ΓΕ|SA|γεμώννω|to fill|γεμίζω
+ΓΙ|GI|ΓΙ|SA|γίνουμαι|to become|γίνομαι
+ΧΑ|HA|ΧΑ|SA|χαλλούμιν|halloumi|χαλούμι
+ΧΕ|HE|ΣΙΕ|SA|σιέριν|hand|χέρι
+ΧΟ|HO|ΧΟ|SA|χορεύκω|to dance|χορεύω
+ΧΑΡ|HAR|ΧΑΡ|SA|χαρά|wedding|γάμος
+ΤΣ|CH|ΤΣ|SA|τσαέρα|chair|καρέκλα
+ΤΖ|J|ΤΖ|SA|τζύρης|father|πατέρας
+ΞΕ|EX|ΞΕ|SA|ξεροτήανα|honey puffs|λουκουμάδες
+ΑΝ|AN|ΑΝ|SEA|άντζελος|angel|άγγελος
+ΑΝΤ|AND|ΑΝΤ|A|μαντήλα|headscarf|μαντίλα
+ΕΝ|EN|ΕΝ|SA|εννά|will|θα
+ΕΝΤ|ENT|ΕΝΤ|A|σεντόνιν|bed sheet|σεντόνι
+ΑΡ|AR|ΑΡ|SA|αρφός|brother|αδερφός
+ΟΡ|OR|ΟΡ|SA|όρνιθα|hen|κότα
+ΑΛ|AL|ΑΛ|SA|άλας|salt|αλάτι
+ΕΛ|EL|ΕΛΛ|SA|πελλός|crazy|τρελός
+ΑΣ|AS|ΑΣ|SA|μάστρος|craftsman|μάστορας
+ΑΜ|AM|ΑΜ|SA|χαμαί|on the floor|κάτω
+ΕΜ|EM|ΕΜ|SA|έμπα|come in|έλα μέσα
+ΑΤ|AT|ΑΤ|SA|χωρατεύκω|to joke|αστειεύομαι
+ΑΠ|AP|ΑΠΠ|SA|αππωμένος|stuck-up|ψηλομύτης
+ΟΠ|OP|ΟΠ|SA|κοπελλούιν|kid|παιδάκι
+ΑΚ|AC|ΑΚΚ|SA|φακκώ|to knock|χτυπώ
+ΟΥ|EW|ΟΥ|EA|ούλλοι|everyone|όλοι
+ΑΥ|AU|ΑΥ|SA|αυκόν|egg|αυγό
+ΕΥ|EV|ΕΥΚ|SA|δουλεύκω|to work|δουλεύω
+ΑΔ|AD|ΑΔ|SA|λάδιν|oil|λάδι
+ΥΠ|UP|ΥΠ|SA|λυπούμαι|to feel sorry|λυπάμαι
+ΕΣ|ES|ΕΣΣ|EA|έσσω|at home|στο σπίτι
+ΟΣ|US|ΟΣ|EA|σσιύλλος|dog|σκύλος
+ΙΣ|ISE|ΙΣ|EA|τζισβές|coffee pot|μπρίκι
+ΤΗΣ|IST|ΤΣΗΣ|EA|μιτσής|small|μικρός
+ΤΕΣ|TES|ΤΕΣ|EA|πότες|when|πότε
+ΟΥΣ|OUS|ΟΥΣ|EA|παππούς|grandfather|παππούς
+ΙΕΣ|IES|ΙΕΣ|EA|πατανίες|blankets|κουβέρτες
+ΝΕΣ|NESS|ΝΕΣ|EA|βούρνες|sinks|νεροχύτες
+ΛΕΣ|LESS|ΛΛΕΣ|EA|ούλλες|all of them|όλες
+ΕΡΑ|ER|ΕΡΑ|EA|τεράτσιν|carob|χαρούπι
+ΟΥΝ|ON|ΟΥΝ|EA|λούντζα|smoked pork loin|καπνιστό χοιρινό
+ΙΑ|IE|ΙΑ|EA|ζιβανία|grape spirit|τσίπουρο
+ΙΟ|ION|ΡΚΟ|EA|χωρκόν|village|χωριό
+ΙΝΑ|ING|ΙΝΑ|EA|πεζίνα|petrol|βενζίνη
+ΙΝΗ|INE|ΙΝΗ|EA|τζείνη|that woman|εκείνη
+ΙΝΟ|IN|ΙΝΟ|EA|πετεινός|rooster|κόκορας
+ΑΤΑ|ATE|ΑΤΑ|EA|στράτα|road|δρόμος
+ΙΚΗ|IC|ΙΤΖΙ|EA|φοινιτζιά|palm tree|φοινικιά
+ΙΚΟ|ICK|ΙΚΟ|EA|νοικοτζυρά|lady of the house|νοικοκυρά
+ΙΚΑ|ICE|ΙΚΑ|EA|γεναίκα|woman|γυναίκα
+ΑΙ|AY|ΑΙ|EA|έρκουμαι|to come|έρχομαι
+ΕΙ|EE|ΕΙ|EA|αρέσκει|it pleases|αρέσει
+ΕΤΕ|ET|ΕΤΕ|EA|πέτε|say it, all of you|πείτε
+ΕΝΗ|ENCE|ΕΝΗ|EA|ξημαρισμένη|dirty|λερωμένη
+ΑΡΙ|ARY|ΑΡΙ|EA|ζευκάριν|couple|ζευγάρι
+ΟΡΙΑ|ORY|ΟΡΚΑ|EA|αγόρκα|boys|αγόρια
+ΑΚΙ|AKE|ΑΤΖΙ|EA|φαρμάτζιν|poison|φαρμάκι
+ΑΡΑ|ARE|ΑΡΑ|EA|ταράσσω|to move|κουνιέμαι
+ΟΡΑ|ORE|ΩΡΑ|EA|Χώρα|Nicosia|Λευκωσία
+ΟΝΟ|ONE|ΟΝΟ|EA|όνομαν|name|όνομα
+ΑΣΗ|ASE|ΑΣΙΗ|EA|ράσιη|back|πλάτη
+ΩΣΗ|OSE|ΩΣΕ|EA|σήκωσες|Carnival|Απόκριες
+ΗΣΗ|ISH|ΙΣΣ|EA|πίσσα|chewing gum|τσίχλα
+ΑΩ|OW|ΑΟ|EA|λαός|hare|λαγός
+ΕΛΑ|ELL|ΕΛΛΑ|EA|πελλάρα|nonsense|βλακεία
+ΙΔΑ|IDE|ΙΔ|EA|κλειδίν|key|κλειδί
+ΑΚΑ|ACK|ΑΚΑ|EA|ανακατώννω|to mix|ανακατεύω
+ΗΤΑ|ITY|ΙΤΤΑ|EA|πίττα|pitta bread|πίτα
+ΚΕΣ|KES|ΤΖΙΕΣ|EA|φατζιές|lentils|φακές
+ΜΕΝΟ|MENT|ΜΕΝΟ|EA|χαρτωμένος|engaged|αρραβωνιασμένος
+ΕΡΗ|ERY|ΕΡΗ|EA|γέρημος|poor thing|καημένος
+ΑΜΕ|AME|ΑΜΕ|EA|δαμέ|here|εδώ
+ΗΜΑ|IME|ΙΜΑ|EA|κρίμαν|pity|κρίμα
+ΑΛΑ|ALL|ΑΛΑ|EA|καλάθιν|basket|καλάθι
+ΑΔΑ|ADE|ΑΔΑ|EA|ανεράδα|fairy|νεράιδα
