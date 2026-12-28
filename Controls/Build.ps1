@@ -1,9 +1,9 @@
-# Builds Builds\Boomegranate.apk with the installed Unity 6, then installs it on a phone connected by USB.
+# Builds Builds\BoomeGranate.apk with the installed Unity 6, then installs it on a phone connected by USB.
 # UnityRoots is only passed by tests. Normally the Unity Hub folders are found automatically.
 param([string[]]$UnityRoots)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
-$apk = Join-Path $project 'Builds/Boomegranate.apk'
+$apk = Join-Path $project 'Builds/BoomeGranate.apk'
 $log = Join-Path $project 'Logs/build.log'
 
 function Stop-With($message) { Write-Host ''; Write-Host $message -ForegroundColor Yellow; exit 1 }
@@ -44,7 +44,7 @@ if (-not $unity) { $unity = $ready[0] }
 New-Item -ItemType Directory -Force (Join-Path $project 'Logs') | Out-Null
 if (Test-Path $apk) { Remove-Item $apk }
 Write-Host ("Building with Unity " + $unity.Name + ". The first build is the slowest. Keep this window open.")
-$options = @('-batchmode', '-projectPath', "`"$project`"", '-buildTarget', 'Android', '-executeMethod', 'Boomegranate.ProjectSetup.BuildFromControls', '-logFile', "`"$log`"")
+$options = @('-batchmode', '-projectPath', "`"$project`"", '-buildTarget', 'Android', '-executeMethod', 'BoomeGranate.ProjectSetup.BuildFromControls', '-logFile', "`"$log`"")
 $run = Start-Process -FilePath $unity.Exe -ArgumentList $options -PassThru
 $null = $run.Handle   # Windows PowerShell only reports the exit code if the handle was read.
 $run.WaitForExit()
@@ -69,12 +69,12 @@ foreach ($phone in $phones) {
     Write-Host $answer
     if ($LASTEXITCODE -ne 0) {
         if ($answer -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
-            Write-Host 'The Boomegranate on the phone was built somewhere else, so Android does not let this one replace it. Uninstall it on the phone, then run this again.' -ForegroundColor Yellow
+            Write-Host 'The BoomeGranate on the phone was built somewhere else, so Android does not let this one replace it. Uninstall it on the phone, then run this again.' -ForegroundColor Yellow
             exit 0
         }
         Write-Host 'The phone refused the install. Unlock it, accept any prompt, then run this again.' -ForegroundColor Yellow
         exit 0
     }
 }
-Write-Host 'Boomegranate is installed on the phone.' -ForegroundColor Green
+Write-Host 'BoomeGranate is installed on the phone.' -ForegroundColor Green
 exit 0

@@ -1,0 +1,7 @@
+{
+    "name": "BoomeGranate.App",
+    "rootNamespace": "BoomeGranate",
+    "references": ["BoomeGranate.Core", "UnityEngine.UI"],
+    "autoReferenced": true,
+    "noEngineReferences": false
+}

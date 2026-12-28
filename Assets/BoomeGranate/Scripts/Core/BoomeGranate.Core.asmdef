@@ -1,0 +1,7 @@
+{
+    "name": "BoomeGranate.Core",
+    "rootNamespace": "BoomeGranate",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

@@ -1,7 +1,0 @@
-{
-    "name": "Boomegranate.App",
-    "rootNamespace": "Boomegranate",
-    "references": ["Boomegranate.Core", "UnityEngine.UI"],
-    "autoReferenced": true,
-    "noEngineReferences": false
-}

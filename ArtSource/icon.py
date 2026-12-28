@@ -1,4 +1,4 @@
-"""Models and renders the Boomegranate icon.
+"""Models and renders the BoomeGranate icon.
 
 python ArtSource/icon.py [size] [samples]        needs Python with bpy, numpy, scikit-image and pillow
 
@@ -17,7 +17,7 @@ from skimage.measure import label, marching_cubes
 SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 1024
 SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 72
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-FOLDER = os.path.join(ROOT, 'Assets/Boomegranate/Icon')
+FOLDER = os.path.join(ROOT, 'Assets/BoomeGranate/Icon')
 LEAN, PETALS = 15, 5
 FRONT_WIDE = .555
 
@@ -307,7 +307,7 @@ icon.load()
 save(icon, FOLDER, 'icon.png')
 save(icon.convert('RGBa').resize((384, 384), Image.LANCZOS).convert('RGBA'), '.github/icon.png')
 for n in (24, 128, 384):
-    save(icon.convert('RGBa').resize((n, n), Image.LANCZOS).convert('RGBA'), 'ArtSource/Icons/Boomegranate %d.png' % n)
+    save(icon.convert('RGBa').resize((n, n), Image.LANCZOS).convert('RGBA'), 'ArtSource/Icons/BoomeGranate %d.png' % n)
 save(placed(icon, FRONT_WIDE), FOLDER, 'iconFront.png')
 
 # A plain sea blue that is lighter behind the fruit.

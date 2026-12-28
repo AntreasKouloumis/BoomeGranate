@@ -1,7 +1,0 @@
-{
-    "name": "Boomegranate.Editor",
-    "rootNamespace": "Boomegranate",
-    "references": [],
-    "includePlatforms": ["Editor"],
-    "autoReferenced": true
-}

@@ -1,0 +1,7 @@
+{
+    "name": "BoomeGranate.Editor",
+    "rootNamespace": "BoomeGranate",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}
