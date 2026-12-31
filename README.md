@@ -33,3 +33,7 @@ To try it on the computer, press Play with the Game view set to a portrait size 
 Rules tests: Window > General > Test Runner > EditMode > Run All.
 
 Fonts are cut-down versions of Dela Gothic One and Commissioner, both under the SIL Open Font License (`Assets/BoomeGranate/Licenses`).
+
+## License
+
+MIT for my own work. The fonts keep their own licenses. Made by [Antreas Kouloumis](https://www.antreaskouloumis.com).
