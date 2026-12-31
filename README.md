@@ -11,11 +11,10 @@ Made for Unity 6 (6000.0 or newer). Version 0.1.7.
 1. Unity Hub > Installs > gear icon on your Unity 6 version > Add modules > tick **Android Build Support** and both items under it (OpenJDK, Android SDK & NDK Tools) > Install.
 2. On the phone: Settings > About phone > tap **Build number** 7 times. This unlocks Developer options. Then Settings > System > Developer options > switch on **USB debugging**. (Samsung: Build number is under About phone > Software information, and Developer options is at the bottom of Settings.)
 3. Connect the phone by USB and accept the prompt on its screen.
-4. In this folder, double-click **Controls > Build BoomeGranate.bat**. It builds the APK and installs it on the connected phone. Unity does not need to be open. The first build takes the longest because Unity imports the project and converts the code to 64-bit.
+4. Open the project: Unity Hub > Projects > Add > Add project from disk > pick the `BoomeGranate` folder.
+5. In Unity's top menu, choose **BoomeGranate > Build and Run on Phone**. It builds the APK and installs it on the connected phone. The first build takes the longest because Unity imports the project and converts the code to 64-bit.
 
-The APK is saved as `Builds/BoomeGranate.apk`, also when no phone is connected.
-
-The same build is in Unity's top menu: **BoomeGranate > Build and Run on Phone**. To open the project there: Unity Hub > Projects > Add > Add project from disk > pick the `BoomeGranate` folder.
+The APK is saved as `Builds/BoomeGranate.apk`. **BoomeGranate > Build APK Only** makes it without a phone.
 
 To try it on the computer, press Play with the Game view set to a portrait size such as 1080x2340.
 

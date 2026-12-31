@@ -44,6 +44,7 @@ namespace BoomeGranate
         {
             PlayerSettings.companyName = "BoomeGranate";
             PlayerSettings.productName = "BoomeGranate";
+            PlayerSettings.SplashScreen.show = false;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Id);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, Id);
@@ -86,7 +87,7 @@ namespace BoomeGranate
         [MenuItem("BoomeGranate/Build APK Only")]
         static void BuildOnly() { Build(BuildOptions.ShowBuiltPlayer); }
 
-        /// <summary>Called by Controls/Build.ps1, which reads the exit code.</summary>
+        /// <summary>Called by LaunchWick, which reads the exit code.</summary>
         public static void BuildFromControls() { EditorApplication.Exit(Build(BuildOptions.None) ? 0 : 1); }
 
         static bool Build(BuildOptions options)
